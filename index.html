@@ -1041,7 +1041,6 @@ let state = emptyState();
 let serverRevision = 0;
 let serverReady = false;
 let saveQueue = Promise.resolve();
-let apiPassword = '';
 let page = 'dashboard';
 let activeTripId = null;
 let selectedTripId = null;
@@ -1052,15 +1051,10 @@ let toastTimer = null;
 
 function loadState(){ return emptyState(); }
 async function apiRequest(method, body){
-  if(!apiPassword){
-    apiPassword=window.prompt('Digite a senha de acesso do Controle de Recepção:')||'';
-    if(!apiPassword) throw new Error('Acesso cancelado.');
-  }
   const response=await fetch('/.netlify/functions/state',{
-    method, headers:{'Content-Type':'application/json','Authorization':`Bearer ${apiPassword}`},
+    method, headers:{'Content-Type':'application/json'},
     ...(body?{body:JSON.stringify(body)}:{})
   });
-  if(response.status===401){apiPassword='';throw new Error('Senha incorreta ou não autorizada.');}
   const payload=await response.json().catch(()=>({}));
   if(!response.ok){const err=new Error(payload.error||'Falha na comunicação com o banco.');err.status=response.status;throw err;}
   return payload;
@@ -1075,7 +1069,7 @@ async function initializeFromServer(){
     if(!result.data) saveState();
   }catch(error){
     console.error('Falha ao carregar dados do Neon:',error);
-    $('pageContent').innerHTML=`<div class="card" style="max-width:650px;margin:40px auto"><h2>Não foi possível conectar ao banco</h2><p>${esc(error.message)}</p><p class="muted">Confira a senha de acesso e a configuração do Netlify. Nenhum dado foi salvo localmente.</p><div class="actions"><button onclick="location.reload()">Tentar novamente</button></div></div>`;
+    $('pageContent').innerHTML=`<div class="card" style="max-width:650px;margin:40px auto"><h2>Não foi possível conectar ao banco</h2><p>${esc(error.message)}</p><p class="muted">Confira a configuração do Netlify e a conexão com o banco. Nenhum dado foi salvo localmente.</p><div class="actions"><button onclick="location.reload()">Tentar novamente</button></div></div>`;
   }
 }
 function normalizeState(v){

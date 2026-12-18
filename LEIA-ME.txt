@@ -1,23 +1,24 @@
-CONTROLE DE RECEPÇÃO DE BINS — PREPARAÇÃO PARA NEON + NETLIFY
+CONTROLE DE RECEPÇÃO DE BINS — NEON + NETLIFY
 
 Conteúdo:
-- index.html: interface adaptada para não usar localStorage.
-- netlify/functions/state.mjs: API protegida por senha que lê/grava o JSON no Neon.
+- index.html: interface adaptada para não usar localStorage e sem solicitação de senha ao usuário.
+- netlify/functions/state.mjs: API que lê/grava o estado no Neon sem pedir senha no site.
 - netlify.toml: configuração de publicação e Functions.
 - package.json: dependência do driver Neon.
 
-ANTES DE PUBLICAR:
-1. No Netlify, configure DATABASE_URL com a connection string do Neon (use a conexão pooled).
-2. Configure APP_ACCESS_PASSWORD com uma senha forte compartilhada para o acesso ao sistema.
-3. Não coloque DATABASE_URL dentro do HTML nem envie essa senha em mensagens.
-4. Publique a pasta deste projeto no Netlify.
-5. Teste primeiro com dados de teste e confirme leitura/gravação antes de usar na operação real.
+CONFIGURAÇÃO NO NETLIFY:
+1. Configure DATABASE_URL com a connection string do Neon (preferencialmente pooled).
+2. Não é necessário configurar APP_ACCESS_PASSWORD nesta versão.
+3. Não coloque DATABASE_URL dentro do HTML ou no GitHub.
 
-A tabela public.recepcao_bins_state deve existir no Neon (foi criada no SQL Editor).
+A tabela public.recepcao_bins_state deve existir no Neon.
 
-NOTAS IMPORTANTES:
-- O HTML não usa localStorage para persistir os dados.
-- A senha de acesso é solicitada no navegador e mantida somente em memória durante a sessão da página.
-- O banco guarda o objeto de estado inteiro em JSONB, preservando a estrutura atual do aplicativo.
-- A API usa revisão otimista para recusar gravações concorrentes em vez de sobrescrever silenciosamente dados mais recentes.
-- Faça backup JSON antes da migração de dados existentes. Esta versão inicia com os cadastros padrão do HTML caso o banco esteja vazio; não importa automaticamente dados antigos que estejam apenas no localStorage do navegador.
+IMPORTANTE SOBRE ACESSO:
+- O site abre sem tela de login ou senha.
+- Como a API também não exige autenticação, qualquer pessoa que descubra o endereço da função poderá consultar e alterar os dados do banco. Não use esta configuração com dados operacionais reais em um site público sem adicionar uma proteção de servidor que não exija login dos funcionários (por exemplo, restrição de acesso na camada de rede ou outra política adequada).
+
+NOTAS:
+- O HTML não usa localStorage para persistir dados.
+- O banco guarda o estado do aplicativo em JSONB.
+- A API usa controle de revisão para detectar gravações concorrentes.
+- Se o banco estiver vazio, o sistema inicia com os cadastros padrão embutidos no HTML; não importa automaticamente dados antigos do localStorage.

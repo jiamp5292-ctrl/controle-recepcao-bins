@@ -7,10 +7,6 @@ const headers = {
 const reply = (statusCode, body) => ({ statusCode, headers, body: JSON.stringify(body) });
 
 export const handler = async (event) => {
-  const expectedPassword = process.env.APP_ACCESS_PASSWORD;
-  const supplied = (event.headers?.authorization || event.headers?.Authorization || '').replace(/^Bearer\s+/i, '');
-  if (!expectedPassword) return reply(503, { error: 'APP_ACCESS_PASSWORD não foi configurada no Netlify.' });
-  if (!supplied || supplied !== expectedPassword) return reply(401, { error: 'Senha de acesso inválida.' });
   if (!process.env.DATABASE_URL) return reply(503, { error: 'DATABASE_URL não foi configurada no Netlify.' });
 
   try {
