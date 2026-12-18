@@ -1,0 +1,23 @@
+CONTROLE DE RECEPÇÃO DE BINS — PREPARAÇÃO PARA NEON + NETLIFY
+
+Conteúdo:
+- index.html: interface adaptada para não usar localStorage.
+- netlify/functions/state.mjs: API protegida por senha que lê/grava o JSON no Neon.
+- netlify.toml: configuração de publicação e Functions.
+- package.json: dependência do driver Neon.
+
+ANTES DE PUBLICAR:
+1. No Netlify, configure DATABASE_URL com a connection string do Neon (use a conexão pooled).
+2. Configure APP_ACCESS_PASSWORD com uma senha forte compartilhada para o acesso ao sistema.
+3. Não coloque DATABASE_URL dentro do HTML nem envie essa senha em mensagens.
+4. Publique a pasta deste projeto no Netlify.
+5. Teste primeiro com dados de teste e confirme leitura/gravação antes de usar na operação real.
+
+A tabela public.recepcao_bins_state deve existir no Neon (foi criada no SQL Editor).
+
+NOTAS IMPORTANTES:
+- O HTML não usa localStorage para persistir os dados.
+- A senha de acesso é solicitada no navegador e mantida somente em memória durante a sessão da página.
+- O banco guarda o objeto de estado inteiro em JSONB, preservando a estrutura atual do aplicativo.
+- A API usa revisão otimista para recusar gravações concorrentes em vez de sobrescrever silenciosamente dados mais recentes.
+- Faça backup JSON antes da migração de dados existentes. Esta versão inicia com os cadastros padrão do HTML caso o banco esteja vazio; não importa automaticamente dados antigos que estejam apenas no localStorage do navegador.

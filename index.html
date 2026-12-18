@@ -1,0 +1,1603 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17202b">
+<title>Recepção de Bins</title>
+<style>
+:root{--bg:#eceff3;--surface:#fff;--surface-2:#f5f7fa;--line:#d5dbe3;--line-soft:#e6eaef;--text:#1c2733;--muted:#5f6c7b;--primary:#1d5fb4;--primary-dark:#174c92;--primary-soft:#e8f0fa;--side:#17202b;--side-text:#b4bfcc;--ok:#1e7a46;--ok-bg:#e5f3ea;--warn:#8f5700;--warn-bg:#fdf1dc;--danger:#b3261e;--danger-bg:#fbe9e7;--ctl:#b9c2ce;--r:4px;--rp:6px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif}
+button,input,select{font:inherit}
+:focus-visible{outline:2px solid var(--primary);outline-offset:1px}
+/* Botões */
+button{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;padding:0 14px;border:1px solid var(--primary);border-radius:var(--r);background:var(--primary);color:#fff;font-size:.9rem;font-weight:600;transition:background .12s,border-color .12s}
+button:hover{background:var(--primary-dark);border-color:var(--primary-dark)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.secondary{background:#fff;color:var(--text);border-color:var(--ctl)}
+button.secondary:hover{background:var(--surface-2);border-color:#98a4b3}
+button.ghost{background:transparent;border-color:transparent;color:var(--primary)}
+button.ghost:hover{background:var(--primary-soft)}
+button.danger{background:#fff;color:var(--danger);border-color:#e3b4b0}
+button.danger:hover{background:var(--danger-bg);border-color:var(--danger)}
+button.small{height:26px;padding:0 9px;font-size:.82rem}
+/* Estrutura */
+.shell{min-height:100vh;display:flex}
+.workspace{flex:1;min-width:0;display:flex;flex-direction:column}
+.sidebar{width:232px;flex-shrink:0;position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--side);color:#fff;display:flex;flex-direction:column;transition:width .15s}
+.brand{display:flex;align-items:center;gap:10px;height:48px;padding:0 14px;border-bottom:1px solid rgba(255,255,255,.08);flex-shrink:0}
+.brand-mark{width:28px;height:28px;flex:0 0 28px;border-radius:var(--r);background:var(--primary);color:#fff;display:grid;place-items:center}
+.brand-mark svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.brand h1{margin:0;font-size:.95rem;font-weight:600;line-height:1.2}
+.brand p{margin:1px 0 0;font-size:.72rem;color:var(--side-text)}
+.nav{display:flex;flex-direction:column;gap:2px;padding:8px 8px 16px}
+.nav-section-label{margin:14px 8px 4px;font-size:.74rem;font-weight:600;color:#7f8c9b}
+.nav button{position:relative;justify-content:flex-start;gap:10px;height:38px;padding:0 10px;border:0;border-radius:var(--r);background:transparent;color:var(--side-text);font-weight:500;text-align:left;width:100%}
+.nav button:hover{background:rgba(255,255,255,.06);color:#fff}
+.nav button.active{background:rgba(255,255,255,.09);color:#fff}
+.nav button.active:before{content:"";position:absolute;left:0;top:7px;bottom:7px;width:3px;border-radius:0 2px 2px 0;background:#5fa0f0}
+.nav .ico{display:grid;place-items:center;width:20px;height:20px;flex:0 0 20px}
+.nav .ico svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.nav-copy{display:block;min-width:0}
+.nav-copy strong{font-size:.9rem;font-weight:inherit}
+.nav-copy small{display:none}
+.app-topbar{height:48px;flex:0 0 48px;position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:0 16px;background:var(--surface);border-bottom:1px solid var(--line)}
+.app-topbar-left{display:flex;align-items:center;gap:12px}
+.app-topbar-brand{display:flex;flex-direction:column}
+.app-topbar-brand strong{font-size:.92rem;font-weight:600}
+.topbar-kicker:empty{display:none}
+.mobile-menu-toggle{width:32px;height:32px;padding:0;background:transparent;border:1px solid transparent;color:var(--muted);font-size:1.15rem}
+.mobile-menu-toggle:hover{background:var(--surface-2);border-color:var(--line);color:var(--text)}
+.page{width:100%;max-width:1600px;margin:0 auto;padding:20px 24px 48px}
+.mobile-overlay{display:none}
+@media(min-width:761px){
+ .shell.sidebar-collapsed .sidebar{width:56px}
+ .shell.sidebar-collapsed .brand{justify-content:center;padding:0}
+ .shell.sidebar-collapsed .brand>div:last-child,.shell.sidebar-collapsed .nav-copy,.shell.sidebar-collapsed .nav-section-label{display:none}
+ .shell.sidebar-collapsed .nav button{justify-content:center;padding:0}
+ .shell.sidebar-collapsed .nav{padding-top:12px}
+}
+/* Cabeçalho de página */
+.page-head{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:16px}
+.page-head h2{margin:0;font-size:1.3rem;font-weight:600}
+.page-head p{margin:3px 0 0;color:var(--muted);font-size:.88rem}
+.page-actions{display:flex;gap:8px;flex-wrap:wrap}
+.page-back{margin-bottom:10px}
+.page-back button{height:auto;padding:0;background:none;border:0;color:var(--primary);font-weight:500}
+.page-back button:hover{background:none;text-decoration:underline}
+.dashboard-section-label{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:22px 0 8px}
+.dashboard-section-label span{font-size:.92rem;font-weight:600}
+.dashboard-section-label small{font-size:.78rem;color:var(--muted)}
+/* Painéis */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--rp);padding:16px;margin-bottom:16px}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:-16px -16px 14px;padding:8px 16px;min-height:44px;background:var(--surface-2);border-bottom:1px solid var(--line-soft);border-radius:var(--rp) var(--rp) 0 0}
+.card-head h3,.card>h3{margin:0;font-size:.92rem;font-weight:600}
+.card>h3{margin:-16px -16px 14px;padding:12px 16px;background:var(--surface-2);border-bottom:1px solid var(--line-soft);border-radius:var(--rp) var(--rp) 0 0}
+.disc-top .card-head,.disc-top>h3{background:var(--warn-bg)}
+.muted{color:var(--muted)}
+.hint{font-size:.78rem;color:var(--muted);margin-top:4px}
+.footer-note{font-size:.78rem;color:var(--muted);margin-top:14px}
+.hide{display:none!important}
+.grid{display:grid;gap:12px 14px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid.one{grid-template-columns:1fr}
+.two-col{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}
+.dash-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:0 16px}
+.dash-grid.even{grid-template-columns:1fr 1fr}
+.dash-grid.narrow{grid-template-columns:.7fr 1.3fr;align-items:start}
+/* Indicadores em faixa única */
+.kpis{display:grid;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--rp);overflow:hidden;margin-bottom:16px}
+.kpis.six{grid-template-columns:1.3fr repeat(5,minmax(0,1fr))}
+.kpis.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.kpi{background:var(--surface);padding:12px 14px}
+.kpi .label{font-size:.78rem;color:var(--muted);font-weight:500}
+.kpi strong{display:block;margin:4px 0 2px;font-size:1.4rem;font-weight:600;font-variant-numeric:tabular-nums}
+.kpi small{font-size:.76rem;color:var(--muted)}
+.kpi-hero{background:var(--primary-soft)}
+.kpi-hero strong{color:var(--primary-dark)}
+.kpi.disc strong{color:var(--warn)}
+/* Formulários */
+.field{min-width:0}
+.field label{display:block;margin-bottom:4px;font-size:.78rem;font-weight:600;color:var(--muted)}
+.field input,.field select,.bin-id-input{width:100%;height:34px;padding:0 10px;border:1px solid var(--ctl);border-radius:var(--r);background:#fff;color:var(--text)}
+.bin-id-input{min-width:150px;max-width:220px}
+.field input:focus,.field select:focus,.bin-id-input:focus{outline:2px solid var(--primary);outline-offset:-1px;border-color:var(--primary)}
+.field input[readonly],.field input:disabled{background:var(--surface-2);color:var(--muted)}
+.field.full{grid-column:1/-1}
+.search{max-width:340px}
+.check-line{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:.86rem}
+.check-line input{width:auto;height:auto}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;padding-top:12px;border-top:1px solid var(--line-soft)}
+.back-row{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+.detail-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.net-preview{font-weight:600;color:var(--primary-dark)}
+/* Tabelas */
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:var(--r)}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{text-align:left;padding:8px 12px;white-space:nowrap;border-bottom:1px solid var(--line-soft)}
+th{background:#eff2f6;color:var(--muted);font-size:.78rem;font-weight:600;border-bottom:1px solid var(--line)}
+td{font-size:.86rem;font-variant-numeric:tabular-nums}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:#f4f7fb}
+.empty{text-align:center;padding:28px 12px;color:var(--muted)}
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:3px;background:var(--primary-soft);color:var(--primary-dark);font-size:.74rem;font-weight:600}
+.badge.done{background:var(--ok-bg);color:var(--ok)}
+.badge.warn{background:var(--warn-bg);color:var(--warn)}
+.badge.gray{background:#eceff3;color:var(--muted)}
+.notice{padding:9px 12px;border-left:3px solid var(--primary);border-radius:3px;background:var(--primary-soft);color:var(--primary-dark);font-size:.86rem;margin:12px 0}
+.notice.warn{border-color:#d49a2a;background:var(--warn-bg);color:var(--warn)}
+.notice.success{border-color:var(--ok);background:var(--ok-bg);color:var(--ok)}
+/* Gráficos e barras */
+.bar,.progress{height:6px;background:#e4e9ef;border-radius:3px;overflow:hidden}
+.bar i,.progress span{display:block;height:100%;background:var(--primary);border-radius:3px}
+.bar.dark i{background:var(--primary-dark)}
+.bar.amber i{background:#c98a1b}
+.farm-block{padding:2px 0 12px;margin-bottom:12px;border-bottom:1px solid var(--line-soft)}
+.farm-block:last-child{border-bottom:0;margin-bottom:0;padding-bottom:0}
+.farm-top{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-bottom:6px;font-size:.86rem}
+.plot-row{display:grid;grid-template-columns:86px 1fr 104px;gap:10px;align-items:center;font-size:.84rem;margin:9px 0}
+.plot-row .num{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.rank-row{grid-template-columns:24px minmax(110px,.9fr) 1.1fr 96px}
+.rank-n{width:22px;height:22px;border-radius:3px;background:#eceff3;color:var(--muted);display:grid;place-items:center;font-size:.72rem;font-weight:600}
+.cols{display:flex;align-items:stretch;gap:10px;height:190px}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:.74rem;color:var(--muted);min-width:0}
+.col .cv{color:var(--text);font-weight:600}
+.col .bw{flex:1;min-height:0;width:100%;display:flex;align-items:flex-end;justify-content:center;background:var(--surface-2);border-bottom:1px solid var(--line)}
+.col .bw i{display:block;width:60%;max-width:44px;background:var(--primary);border-radius:2px 2px 0 0}
+.disc-total{font-size:1.7rem;font-weight:600;color:var(--warn);font-variant-numeric:tabular-nums}
+.disc-total small{font-size:.85rem;font-weight:500;color:var(--muted)}
+.disc-row{margin:10px 0}
+.disc-lab{display:flex;justify-content:space-between;gap:8px;font-size:.84rem;margin-bottom:4px}
+/* Etapas, lotes e resumos */
+.stepper{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 16px}
+.step{padding:8px 10px;border:1px solid var(--line);border-radius:var(--r);background:#fff;color:var(--muted);font-size:.8rem;text-align:left}
+.step b{display:block;font-size:.85rem;margin-bottom:2px;color:inherit}
+.step.active{border-color:var(--primary);background:var(--primary-soft);color:var(--primary-dark)}
+.step.passed{color:var(--ok)}
+.step-num{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#e4e9ef;margin-right:6px;font-size:.7rem;font-weight:700}
+.step.active .step-num{background:var(--primary);color:#fff}
+.step.passed .step-num{background:var(--ok);color:#fff}
+.bin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.bin-card{background:#fff;border:1px solid var(--line);border-radius:var(--rp);padding:12px}
+.bin-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--line-soft)}
+.bin-card .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.bin-card .actions{margin-top:10px;padding-top:0;border-top:0}
+.summary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.summary-box{padding:10px 12px;background:var(--surface-2);border:1px solid var(--line-soft);border-radius:var(--r)}
+.summary-box small{display:block;color:var(--muted);font-size:.74rem}
+.summary-box strong{display:block;margin-top:2px;font-size:1.1rem;font-weight:600}
+.detail-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.detail-item{padding:8px 10px;border:1px solid var(--line-soft);border-radius:var(--r);background:var(--surface-2)}
+.detail-item small{display:block;color:var(--muted);font-size:.72rem}
+.detail-item b{display:block;margin-top:2px;font-weight:600}
+/* Cadastros */
+.catalog-tabs{display:flex;gap:2px;flex-wrap:wrap;margin-bottom:14px;border-bottom:1px solid var(--line)}
+.catalog-tabs button{height:36px;padding:0 14px;background:transparent;border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--muted);font-weight:500;margin-bottom:-1px}
+.catalog-tabs button:hover{background:transparent;color:var(--text)}
+.catalog-tabs button.active{color:var(--primary);border-bottom-color:var(--primary);font-weight:600}
+.catalog-layout{display:grid;grid-template-columns:minmax(260px,.75fr) minmax(0,1.25fr);gap:16px}
+.catalog-form{align-self:start}
+.catalog-list{min-width:0}
+/* Aviso e janela */
+.toast{position:fixed;right:20px;bottom:20px;padding:10px 14px;background:#1c2733;color:#fff;border-radius:var(--r);font-size:.88rem;z-index:60;opacity:0;transform:translateY(6px);pointer-events:none;transition:.18s}
+.toast.show{opacity:1;transform:none}
+.modal-backdrop{position:fixed;inset:0;background:rgba(20,28,38,.5);display:grid;place-items:center;padding:16px;z-index:70}
+.modal{background:#fff;border-radius:var(--rp);max-width:460px;width:100%;padding:20px;box-shadow:0 12px 36px rgba(0,0,0,.25)}
+.modal h3{margin:0 0 8px;font-size:1rem}
+.modal p{color:var(--muted);margin:0 0 16px}
+/* Responsivo */
+@media(max-width:1050px){
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .kpis.six{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .two-col,.dash-grid,.dash-grid.even,.dash-grid.narrow{grid-template-columns:1fr}
+}
+@media(max-width:760px){
+ .sidebar{position:fixed;top:0;left:0;bottom:0;width:min(280px,85vw);height:100dvh;z-index:50;transform:translateX(-105%);transition:transform .2s;box-shadow:8px 0 24px rgba(0,0,0,.25)}
+ .shell.menu-open .sidebar{transform:none}
+ .shell.menu-open .mobile-overlay{display:block;position:fixed;inset:0;background:rgba(20,28,38,.5);z-index:45}
+ .page{padding:14px 12px 32px}
+ .page-head{flex-direction:column;align-items:stretch}
+ .page-actions button{flex:1 1 auto}
+ .grid,.grid.two,.grid.three,.bin-grid,.catalog-layout{grid-template-columns:1fr}
+ .kpis.six{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .kpis.three{grid-template-columns:1fr}
+ .plot-row{grid-template-columns:70px 1fr 90px}
+ .rank-row{grid-template-columns:22px minmax(80px,.9fr) 1fr 80px}
+ .stepper,.summary-grid,.detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:390px){.detail-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important}}
+@media print{.page-actions,.actions,.no-print,.catalog-tabs,.page-back,.sidebar,.app-topbar{display:none!important}.page{padding:0;max-width:none}.card{break-inside:avoid}body{background:#fff}}
+
+/* ===== Painel: mantém o visual anterior (escopo .dash-page) ===== */
+.workspace:has(.dash-page){background:#f3f6fb}
+.page:has(.dash-page){padding:30px 34px 54px}
+.dash-page{--green-950:#101d35;--green-900:#174b83;--green-800:#2563eb;--green-700:#3b82f6;--green-600:#60a5fa;--green-100:#dbeafe;--green-50:#eff6ff;--bg:#f3f6fb;--card:#fff;--text:#1e293b;--muted:#64748b;--line:#dce5f0;--shadow:0 12px 34px rgba(23,54,96,.06);--amber:#b45309;--amber-bg:#fffbeb;--red:#b91c1c;--red-bg:#fef2f2;color:#1e293b;font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.dash-page .card-head{margin:0 0 13px;padding:0;min-height:0;background:none;border:0;border-radius:0}
+.dash-page .card>h3{margin:0 0 14px;padding:0;background:none;border:0;border-radius:0}
+.dash-page .disc-top .card-head{background:none}
+.dash-page .kpis{background:none;border:0;border-radius:0;overflow:visible}
+.dash-page .actions{margin-top:16px;padding-top:0;border-top:0}
+.dash-page button{display:inline-block;height:auto;gap:0}
+.dash-page .table-wrap{border-radius:12px}
+.dash-page th,.dash-page td{font-variant-numeric:normal}
+.dash-page button,.dash-page input,.dash-page select{font:inherit}
+.dash-page button{cursor:pointer;border:0;border-radius:9px;padding:10px 14px;font-weight:650;background:var(--green-800);color:#fff;transition:.15s}
+.dash-page button:hover{background:var(--green-900)}
+.dash-page button:disabled{opacity:.45;cursor:not-allowed}
+.dash-page button.secondary{background:#dbeafe;color:var(--green-900)}
+.dash-page button.secondary:hover{background:#bfdbfe}
+.dash-page button.ghost{background:transparent;color:var(--green-900)}
+.dash-page button.ghost:hover{background:var(--green-50)}
+.dash-page button.danger{background:#fee2e2;color:#991b1b}
+.dash-page button.small{padding:6px 9px;font-size:.82rem;border-radius:7px}
+.dash-page .page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:20px}
+.dash-page .page-head h2{font-size:1.45rem;letter-spacing:-.02em;margin:0;color:var(--green-950)}
+.dash-page .page-head p{color:var(--muted);margin:6px 0 0}
+.dash-page .page-actions{display:flex;gap:8px;flex-wrap:wrap}
+.dash-page .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow);margin-bottom:16px}
+.dash-page .card h3{margin:0 0 14px;color:var(--green-900);font-size:1rem}
+.dash-page .card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:13px}
+.dash-page .card-head h3{margin:0}
+.dash-page .muted{color:var(--muted)}
+.dash-page .hint{font-size:.78rem;color:var(--muted);margin-top:4px}
+.dash-page .grid{display:grid;gap:14px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.dash-page .grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.dash-page .grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.dash-page .field{min-width:0}
+.dash-page .field label{display:block;font-size:.8rem;color:#66564c;font-weight:700;margin-bottom:5px}
+.dash-page .field input,.dash-page .field select{width:100%;padding:10px 11px;border:1px solid #eadbd1;border-radius:9px;background:white;color:var(--text);min-height:42px}
+.dash-page .field input:focus,.dash-page .field select:focus{outline:3px solid rgba(34,197,94,.16);border-color:var(--green-600)}
+.dash-page .field input[readonly],.dash-page .field input:disabled{background:#eff6ff;color:var(--green-900)}
+.dash-page .field.full{grid-column:1/-1}
+.dash-page .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+.dash-page .kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.dash-page .kpi{background:white;border:1px solid var(--line);border-radius:13px;padding:15px;box-shadow:var(--shadow)}
+.dash-page .kpi .label{font-size:.78rem;color:var(--muted);font-weight:650}
+.dash-page .kpi strong{display:block;font-size:1.55rem;color:var(--green-900);margin-top:5px;letter-spacing:-.03em}
+.dash-page .kpi small{font-size:.75rem;color:var(--muted)}
+.dash-page .two-col{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}
+.dash-page .table-wrap{overflow:auto}
+.dash-page table{width:100%;border-collapse:collapse;min-width:650px}
+.dash-page th,.dash-page td{text-align:left;padding:11px 9px;border-bottom:1px solid #eff6ff;white-space:nowrap}
+.dash-page th{font-size:.72rem;text-transform:uppercase;letter-spacing:.045em;color:#78716c;background:#f8fbff}
+.dash-page td{font-size:.86rem}
+.dash-page tbody tr:hover{background:#f8fbff}
+.dash-page .empty{text-align:center;padding:25px 12px;color:var(--muted)}
+.dash-page .badge{display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:20px;background:#dbeafe;color:var(--green-900);font-size:.74rem;font-weight:750}
+.dash-page .badge.warn{background:var(--amber-bg);color:var(--amber)}
+.dash-page .badge.done{background:#dbeafe;color:#166534}
+.dash-page .badge.gray{background:#eff6ff;color:#66564c}
+.dash-page .progress{height:8px;background:#dbeafe;border-radius:20px;overflow:hidden}
+.dash-page .progress span{display:block;height:100%;background:var(--green-600);border-radius:20px}
+.dash-page .stepper{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 18px}
+.dash-page .step{border:1px solid var(--line);background:white;padding:10px;border-radius:11px;color:var(--muted);font-size:.8rem;text-align:left}
+.dash-page .step b{display:block;font-size:.85rem;margin-bottom:3px;color:inherit}
+.dash-page .step.active{border-color:var(--green-700);background:var(--green-50);color:var(--green-900)}
+.dash-page .step.passed{border-color:#fdba74;color:var(--green-800)}
+.dash-page .step-num{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#dbeafe;margin-right:6px;font-size:.72rem;font-weight:800}
+.dash-page .step.active .step-num,.dash-page .step.passed .step-num{background:var(--green-800);color:white}
+.dash-page .notice{padding:11px 13px;border-radius:9px;background:#eff6ff;color:#1e40af;font-size:.85rem;margin:12px 0}
+.dash-page .notice.warn{background:var(--amber-bg);color:#92400e}
+.dash-page .notice.success{background:#ecfdf5;color:#166534}
+.dash-page .bin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.dash-page .bin-card{background:white;border:1px solid var(--line);border-radius:12px;padding:14px}
+.dash-page .bin-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.dash-page .bin-card-head strong{color:var(--green-900)}
+.dash-page .bin-card .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dash-page .bin-card .field label{font-size:.74rem}
+.dash-page .bin-card .field input{min-height:38px;padding:8px}
+.dash-page .bin-card .actions{margin-top:10px}
+.dash-page .bin-id-input{min-width:150px;max-width:220px;padding:9px 10px;border:1px solid #eadbd1;border-radius:8px;background:#fff;color:var(--text)}
+.dash-page .bin-id-input:focus{outline:3px solid rgba(34,197,94,.16);border-color:var(--green-600)}
+.dash-page .summary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.dash-page .summary-box{padding:12px;background:var(--green-50);border-radius:10px}
+.dash-page .summary-box small{display:block;color:var(--muted);font-size:.74rem}
+.dash-page .summary-box strong{display:block;font-size:1.15rem;color:var(--green-900);margin-top:4px}
+.dash-page .catalog-tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
+.dash-page .catalog-tabs button{background:#dbeafe;color:var(--green-900)}
+.dash-page .catalog-tabs button.active{background:var(--green-800);color:white}
+.dash-page .catalog-layout{display:grid;grid-template-columns:minmax(260px,.75fr) minmax(0,1.25fr);gap:16px}
+.dash-page .catalog-form{align-self:start}
+.dash-page .catalog-list{min-width:0}
+.dash-page .search{max-width:340px}
+.dash-page .footer-note{font-size:.78rem;color:var(--muted);margin-top:14px}
+.dash-page .check-line{display:flex;gap:8px;align-items:center;color:#66564c;font-size:.86rem}
+.dash-page .check-line input{width:auto;min-height:auto}
+.dash-page .back-row{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+.dash-page .detail-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.dash-page .detail-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.dash-page .detail-item{padding:10px;border:1px solid var(--line);border-radius:9px}
+.dash-page .detail-item small{display:block;color:var(--muted);font-size:.72rem}
+.dash-page .detail-item b{display:block;margin-top:3px}
+.dash-page .dashboard-shortcuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 18px}
+.dash-page .shortcut{display:flex;align-items:center;gap:12px;text-align:left;background:#fff;color:var(--green-950);border:1px solid var(--line);box-shadow:var(--shadow);padding:16px;border-radius:13px;min-height:76px}
+.dash-page .shortcut:hover{background:var(--green-50);border-color:#fdba74;color:var(--green-900)}
+.dash-page .shortcut .shortcut-icon{width:40px;height:40px;flex:0 0 40px;border-radius:11px;display:grid;place-items:center;background:var(--green-100);color:var(--green-900);font-size:1.25rem}
+.dash-page .shortcut b{display:block;font-size:.92rem}
+.dash-page .shortcut small{display:block;margin-top:2px;color:var(--muted);font-size:.75rem;font-weight:500}
+.dash-page .page-back{margin-bottom:14px}
+.dash-page .page-back button{background:#dbeafe;color:var(--green-900)}
+.dash-page .page-back button:hover{background:#bfdbfe}
+@media(max-width:1050px){.dash-page .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.dash-page .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+.dash-page .two-col{grid-template-columns:1fr}}
+@media(max-width:760px){.dash-page .page-head{display:block}
+.dash-page .page-actions{margin-top:12px}
+.dash-page .grid,.dash-page .grid.two,.dash-page .grid.three{grid-template-columns:1fr}
+.dash-page .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.dash-page .kpi{padding:12px}
+.dash-page .kpi strong{font-size:1.25rem}
+.dash-page .catalog-layout{grid-template-columns:1fr}
+.dash-page .dashboard-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}
+.dash-page .bin-grid{grid-template-columns:1fr}
+.dash-page .stepper{grid-template-columns:repeat(2,1fr)}
+.dash-page .summary-grid{grid-template-columns:repeat(2,1fr)}
+.dash-page .detail-grid{grid-template-columns:repeat(2,1fr)}
+.dash-page .page-head h2{font-size:1.25rem}}
+.dash-page .kpis.six{grid-template-columns:1.35fr repeat(5,minmax(0,1fr))}
+.dash-page .kpis.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.dash-page .kpi{position:relative;overflow:hidden}
+.dash-page .kpi-hero{background:linear-gradient(135deg,var(--green-900),var(--green-700));border:0;color:#fff}
+.dash-page .kpi-hero .label,.dash-page .kpi-hero small{color:#dbeafe}
+.dash-page .kpi-hero strong{color:#fff;font-size:2rem}
+.dash-page .kpi.disc{background:var(--amber-bg);border-color:#f3dcb0}
+.dash-page .kpi.disc strong{color:var(--amber)}
+.dash-page .dash-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:16px;margin-bottom:0}
+.dash-page .dash-grid.even{grid-template-columns:1fr 1fr}
+.dash-page .dash-grid.narrow{grid-template-columns:.7fr 1.3fr;align-items:start}
+.dash-page .dash-grid .card{margin-bottom:16px}
+.dash-page .grid.one{grid-template-columns:1fr}
+.dash-page .bar{height:10px;background:#dbeafe;border-radius:20px;overflow:hidden}
+.dash-page .bar i{display:block;height:100%;border-radius:20px;background:var(--green-600)}
+.dash-page .bar.dark i{background:var(--green-900)}
+.dash-page .bar.amber{background:#fdeccb}
+.dash-page .bar.amber i{background:#d97706}
+.dash-page .farm-block{padding:2px 0 14px;margin-bottom:14px;border-bottom:1px dashed var(--line)}
+.dash-page .farm-block:last-child{border-bottom:0;margin-bottom:0;padding-bottom:0}
+.dash-page .farm-top{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-bottom:8px;color:var(--green-950)}
+.dash-page .plot-row{display:grid;grid-template-columns:86px 1fr 104px;gap:10px;align-items:center;font-size:.84rem;margin:8px 0}
+.dash-page .plot-row .num{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.dash-page .rank-row{grid-template-columns:26px minmax(110px,.9fr) 1.1fr 96px}
+.dash-page .rank-n{width:24px;height:24px;border-radius:50%;background:var(--green-100);color:var(--green-900);display:grid;place-items:center;font-size:.74rem;font-weight:800}
+.dash-page .cols{display:flex;align-items:stretch;gap:10px;height:190px}
+.dash-page .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:.72rem;color:var(--muted);min-width:0}
+.dash-page .col .cv{color:var(--green-900);font-weight:700}
+.dash-page .col .bw{flex:1;min-height:0;width:100%;display:flex;align-items:flex-end;justify-content:center}
+.dash-page .col .bw i{display:block;width:70%;max-width:46px;background:var(--green-600);border-radius:8px 8px 0 0}
+.dash-page .disc-top{border-top:4px solid #d97706}
+.dash-page .disc-total{font-size:2rem;font-weight:800;letter-spacing:-.03em;color:var(--amber);margin-bottom:2px}
+.dash-page .disc-total small{font-size:.85rem;font-weight:600;color:var(--muted);letter-spacing:0}
+.dash-page .disc-row{margin:10px 0}
+.dash-page .disc-lab{display:flex;justify-content:space-between;gap:8px;font-size:.84rem;margin-bottom:5px}
+@media(max-width:1050px){.dash-page .kpis.six{grid-template-columns:repeat(3,minmax(0,1fr))}
+.dash-page .kpis.six .kpi-hero{grid-column:1/-1}
+.dash-page .dash-grid,.dash-page .dash-grid.even,.dash-page .dash-grid.narrow{grid-template-columns:1fr}
+.dash-page .kpis.three{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.dash-page .kpis.six,.dash-page .kpis.three{grid-template-columns:repeat(2,minmax(0,1fr))}
+.dash-page .plot-row{grid-template-columns:70px 1fr 90px}
+.dash-page .rank-row{grid-template-columns:24px minmax(90px,1fr) 1fr 84px}}
+.dash-page button{background:var(--green-800);border-radius:10px;box-shadow:0 2px 5px rgba(154,52,18,.10)}
+.dash-page button:hover{background:#c2410c;transform:translateY(-1px)}
+.dash-page button.secondary{background:#dbeafe;color:#9a3412;box-shadow:none;border:1px solid #bfdbfe}
+.dash-page button.secondary:hover{background:#ffead8;border-color:#fdba74}
+.dash-page button.ghost{color:#c2410c}
+.dash-page button.ghost:hover{background:#eff6ff}
+.dash-page .page-head{align-items:center;margin-bottom:22px}
+.dash-page .page-head h2{color:#3b2418;font-size:1.55rem;letter-spacing:-.035em}
+.dash-page .page-head p{color:#81766e}
+.dash-page .page-back button{background:#dbeafe;color:#9a3412;border:1px solid #bfdbfe;box-shadow:none}
+.dash-page .card,.dash-page .kpi{border-color:#ebe3dc;border-radius:17px;box-shadow:0 5px 20px rgba(65,39,22,.045)}
+.dash-page .card{padding:20px}
+.dash-page .card h3,.dash-page .card-head h3{color:#7c2d12}
+.dash-page .kpi{padding:17px;border-radius:16px;transition:transform .16s ease,box-shadow .16s ease}
+.dash-page .kpi:hover,.dash-page .shortcut:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(65,39,22,.08)}
+.dash-page .kpi strong{color:#c2410c}
+.dash-page .kpi-hero{background:linear-gradient(135deg,#c2410c 0%,#ea580c 58%,#fb923c 100%);box-shadow:0 8px 20px rgba(234,88,12,.17)}
+.dash-page .kpi-hero .label,.dash-page .kpi-hero small{color:#dbeafe}
+.dash-page .kpi-hero strong{color:#fff}
+.dash-page .field label{color:#62564e}
+.dash-page .field input,.dash-page .field select,.dash-page .bin-id-input{border-color:#e4d8ce;border-radius:10px;transition:border-color .15s,box-shadow .15s}
+.dash-page .field input:focus,.dash-page .field select:focus,.dash-page .bin-id-input:focus{outline:0;border-color:#3b82f6;box-shadow:0 0 0 3px rgba(249,115,22,.15)}
+.dash-page .field input[readonly],.dash-page .field input:disabled{background:#faf5f0;color:#8b3d1b}
+.dash-page th{background:#eff6ff;color:#8a4b2b;border-bottom-color:#f1e3d6}
+.dash-page td{border-bottom-color:#f1ece7}
+.dash-page tbody tr:hover{background:#f8fbff}
+.dash-page .badge{background:#dbeafe;color:#9a3412}
+.dash-page .progress{background:#f3e8df}
+.dash-page .progress span{background:linear-gradient(90deg,#ea580c,#fb923c)}
+.dash-page .step{border-radius:12px}
+.dash-page .step.active{border-color:#3b82f6;background:#eff6ff;color:#9a3412;box-shadow:0 3px 12px rgba(234,88,12,.08)}
+.dash-page .step.passed{border-color:#fdba74;color:#c2410c}
+.dash-page .step.active .step-num,.dash-page .step.passed .step-num{background:#ea580c;color:#fff}
+.dash-page .bin-card{border-radius:15px;border-color:#eee2d8;box-shadow:0 3px 12px rgba(65,39,22,.035)}
+.dash-page .bin-card-head strong{color:#9a3412}
+.dash-page .summary-box{background:#eff6ff;border:1px solid #ffead5}
+.dash-page .summary-box strong{color:#9a3412}
+.dash-page .catalog-tabs button{background:#dbeafe;color:#9a3412;border:1px solid #bfdbfe;box-shadow:none}
+.dash-page .catalog-tabs button.active{background:#ea580c;color:#fff;border-color:#ea580c}
+.dash-page .shortcut{border-radius:15px}
+.dash-page .shortcut:hover{background:#f8fbff;border-color:#fdba74;color:#9a3412}
+.dash-page .shortcut .shortcut-icon{background:#dbeafe;color:#c2410c}
+.dash-page .notice.success,.dash-page .badge.done{background:#ecfdf5;color:#166534}
+.dash-page .notice.warn,.dash-page .badge.warn{background:#fffbeb;color:#92400e}
+@media(max-width:760px){.dash-page .page-head h2{font-size:1.3rem}
+.dash-page .card{padding:15px;border-radius:14px}
+.dash-page .kpi{padding:13px;border-radius:13px}
+.dash-page .page-actions button{flex:1 1 auto}
+.dash-page .stepper{gap:7px}
+.dash-page .step{padding:9px}}
+.dash-page button{background:linear-gradient(135deg,#3b82f6,#ea580c);box-shadow:0 3px 8px rgba(194,65,12,.12)}
+.dash-page button:hover{background:linear-gradient(135deg,#ea580c,#c2410c);transform:translateY(-1px)}
+.dash-page button.secondary{background:#dbeafe;color:#9a3412;border:1px solid #bfdbfe;box-shadow:none}
+.dash-page button.secondary:hover{background:#dbeafe}
+.dash-page button.ghost{color:#c2410c;box-shadow:none}
+.dash-page button.danger{background:#fff0ed;color:#b42318;border:1px solid #fecaca;box-shadow:none}
+.dash-page .page-head h2{color:#54260f}
+.dash-page .page-head{align-items:center}
+.dash-page .page-head h2{font-size:1.55rem;font-weight:800;letter-spacing:-.035em}
+.dash-page .page-head p{color:#82746a}
+.dash-page .card,.dash-page .kpi{border:1px solid #f0dfd2;border-radius:17px;box-shadow:0 8px 24px rgba(95,47,20,.055)}
+.dash-page .card{padding:20px}
+.dash-page .card h3{color:#9a3412;font-weight:800}
+.dash-page .card-head{margin-bottom:16px}
+.dash-page .kpi{padding:18px;background:linear-gradient(160deg,#fff 0%,#f8fbff 100%)}
+.dash-page .kpi strong{color:#c2410c;font-weight:800}
+.dash-page .kpi-hero{background:linear-gradient(135deg,#3b82f6 0%,#c2410c 100%);border:0;color:#fff;box-shadow:0 10px 24px rgba(194,65,12,.2)}
+.dash-page .kpi-hero .label,.dash-page .kpi-hero small,.dash-page .kpi-hero strong{color:#fff}
+.dash-page .field label{color:#6b4936}
+.dash-page .field input,.dash-page .field select{border:1px solid #ead6c7;border-radius:11px;background:#fff}
+.dash-page .field input:focus,.dash-page .field select:focus{outline:3px solid rgba(249,115,22,.18);border-color:#3b82f6}
+.dash-page .field input[readonly],.dash-page .field input:disabled{background:#eff6ff;color:#9a3412}
+.dash-page .table-wrap{border-radius:12px}
+.dash-page th{background:#eff6ff;color:#8a4b2b}
+.dash-page tr:hover td{background:#f8fbff}
+.dash-page .badge.done,.dash-page .badge.success{background:#dbeafe;color:#9a3412}
+.dash-page .badge.warn{background:#dbeafe;color:#c2410c}
+.dash-page .progress span,.dash-page .bar i{background:linear-gradient(90deg,#fb923c,#ea580c)}
+.dash-page .step.active,.dash-page .step.passed{border-color:#fb923c;background:#eff6ff}
+.dash-page .step-num{background:#ea580c;color:white}
+.dash-page .notice.success{background:#eff6ff;border-color:#bfdbfe;color:#9a3412}
+@media(max-width:760px){.dash-page .page-head{align-items:stretch}
+.dash-page .page-head h2{font-size:1.3rem}
+.dash-page .card{padding:15px;border-radius:15px}
+.dash-page .kpi{padding:14px;border-radius:14px}}
+.dash-page .hero-eyebrow i{width:7px;height:7px;border-radius:50%;background:#24a36a;box-shadow:0 0 0 4px #e7f6ed}
+.dash-page .dashboard-hero{
+  min-height:190px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:24px;
+  padding:32px 36px;margin:0 0 27px;border-radius:23px;color:white;
+  background:linear-gradient(112deg,#173f70 0%,#2563eb 48%,#60a5fa 100%);
+  box-shadow:0 16px 36px rgba(37,99,235,.18);
+}
+.dash-page .dashboard-hero:before{content:"";position:absolute;width:360px;height:360px;border:1px solid rgba(255,255,255,.13);border-radius:50%;right:12%;top:-215px;box-shadow:0 0 0 32px rgba(255,255,255,.035),0 0 0 68px rgba(255,255,255,.025)}
+.dash-page .dashboard-hero:after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;right:-70px;bottom:-150px;background:rgba(255,255,255,.09)}
+.dash-page .hero-copy,.dash-page .hero-actions{position:relative;z-index:1}
+.dash-page .hero-eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:.65rem;font-weight:850;letter-spacing:.15em;color:#dbeafe}
+.dash-page .hero-eyebrow i{background:#b9f2cd;box-shadow:0 0 0 4px rgba(185,242,205,.15)}
+.dash-page .hero-copy h2{font-size:2.25rem;line-height:1.08;letter-spacing:-.055em;margin:13px 0 8px;color:#fff;font-weight:850}
+.dash-page .hero-copy h2 em{font-style:normal;color:#bfdbfe}
+.dash-page .hero-copy p{margin:0;color:#dbeafe;font-size:.92rem}
+.dash-page .hero-actions{display:flex;flex-direction:column;gap:9px;min-width:190px}
+.dash-page .hero-actions button{min-height:44px;border-radius:12px;font-size:.83rem;display:flex;justify-content:center;align-items:center;gap:8px}
+.dash-page .hero-primary{background:#fff;color:#1d4ed8;box-shadow:0 6px 18px rgba(83,28,7,.13)}
+.dash-page .hero-primary:hover{background:#eff6ff;color:#174b83;transform:translateY(-1px)}
+.dash-page .hero-primary span{font-size:1.15rem}
+.dash-page .hero-secondary{background:rgba(105,35,10,.18);border:1px solid rgba(255,255,255,.25);color:#fff;box-shadow:none}
+.dash-page .hero-secondary:hover{background:rgba(105,35,10,.3);transform:translateY(-1px)}
+.dash-page .hero-watermark{position:absolute;right:31%;bottom:-44px;font-size:12rem;line-height:1;font-weight:950;color:rgba(255,255,255,.055);letter-spacing:-.1em;pointer-events:none}
+.dash-page .dashboard-section-label{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:26px 2px 13px}
+.dash-page .dashboard-section-label span{font-size:.92rem;font-weight:850;color:#3b2b22;letter-spacing:-.02em}
+.dash-page .dashboard-section-label small{font-size:.73rem;color:#95877d}
+.dash-page .kpis{gap:13px;margin-bottom:17px}
+.dash-page .kpis.six{grid-template-columns:repeat(6,minmax(0,1fr))}
+.dash-page .kpi{position:relative;overflow:hidden;min-height:126px;padding:18px 17px;border:1px solid #ebe3dc;border-radius:17px;background:#fff;box-shadow:0 5px 18px rgba(53,33,19,.035);transition:transform .18s,box-shadow .18s}
+.dash-page .kpi:hover{transform:translateY(-3px);box-shadow:0 12px 24px rgba(53,33,19,.075)}
+.dash-page .kpi:before{content:"";position:absolute;left:0;top:18px;bottom:18px;width:3px;border-radius:0 4px 4px 0;background:#93c5fd}
+.dash-page .kpi .label{font-size:.72rem;font-weight:750;color:#83766d;letter-spacing:.01em}
+.dash-page .kpi strong{font-size:1.62rem;color:#174b83;margin:9px 0 4px;font-weight:850;letter-spacing:-.045em}
+.dash-page .kpi small{font-size:.7rem;color:#9b8f86}
+.dash-page .kpi-hero{background:linear-gradient(145deg,#142b4c,#1e40af);border:0;box-shadow:0 10px 24px rgba(74,37,17,.16)}
+.dash-page .kpi-hero:before{background:#fb9b60}
+.dash-page .kpi-hero .label,.dash-page .kpi-hero small{color:#bfdbfe}
+.dash-page .kpi-hero strong{color:#fff;font-size:1.8rem}
+.dash-page .kpi.disc{background:#fffaf3;border-color:#f3e1c8}
+.dash-page .kpi.disc:before{background:#d88b2d}
+.dash-page .kpi.disc strong{color:#b56a13}
+.dash-page .card{padding:21px 22px;margin-bottom:17px;border:1px solid #eae2db;border-radius:18px;background:#fff;box-shadow:0 7px 22px rgba(53,33,19,.035)}
+.dash-page .card h3,.dash-page .card-head h3{font-size:.94rem;color:#493024;font-weight:820;letter-spacing:-.015em}
+.dash-page .card-head{margin-bottom:18px}
+.dash-page .dash-grid{gap:17px}
+.dash-page .dash-grid .card{height:100%;min-height:220px}
+.dash-page .dash-grid.even .card{min-height:230px}
+.dash-page .dash-grid.narrow .card{min-height:initial}
+.dash-page .farm-top{color:#493024;font-size:.85rem}
+.dash-page .plot-row{margin:11px 0;gap:12px}
+.dash-page .bar{height:8px;background:#f5e9df;border-radius:30px}
+.dash-page .bar i{background:linear-gradient(90deg,#60a5fa,#2563eb)}
+.dash-page .bar.dark i{background:linear-gradient(90deg,#1e40af,#60a5fa)}
+.dash-page .rank-n{background:#eff6ff;color:#ad4a1c}
+.dash-page .cols{height:185px;gap:13px}
+.dash-page .col .cv{color:#a34a1d}
+.dash-page .col .bw{background:#faf4ef;border-radius:9px 9px 0 0;overflow:hidden}
+.dash-page .col .bw i{background:linear-gradient(180deg,#60a5fa,#2563eb);width:64%;border-radius:7px 7px 0 0}
+.dash-page .disc-top{border-top:0;position:relative}
+.dash-page .disc-top:before{content:"";position:absolute;left:22px;right:22px;top:0;height:3px;border-radius:0 0 5px 5px;background:linear-gradient(90deg,#e8a44f,#f5d19b)}
+.dash-page .disc-total{color:#b66b17}
+.dash-page .table-wrap{border:1px solid #eee7e1;border-radius:12px}
+.dash-page table{min-width:700px}
+.dash-page th{padding:13px 12px;background:#f1f5f9;color:#8c7668;font-size:.66rem;letter-spacing:.08em;border-bottom:1px solid #eee7e1}
+.dash-page td{padding:13px 12px;color:#4b4039;border-bottom:1px solid #f1ece7;font-size:.81rem}
+.dash-page tbody tr:last-child td{border-bottom:0}
+.dash-page tbody tr:hover td{background:#f8fbff}
+.dash-page .badge{padding:5px 9px;font-size:.69rem;letter-spacing:.01em}
+.dash-page .badge.done{background:#dcfce7;color:#166534}
+.dash-page .badge.warn{background:#dbeafe;color:#1d4ed8}
+.dash-page .page-head{margin-bottom:25px}
+.dash-page .page-head h2{font-size:1.65rem;color:#352319;font-weight:850}
+.dash-page .page-head p{font-size:.88rem;color:#8a7c72}
+.dash-page .page-back{margin-bottom:18px}
+.dash-page .page-back button{border:1px solid #eee0d5;border-radius:10px}
+.dash-page button{border-radius:11px;font-weight:750;box-shadow:0 4px 10px rgba(37,99,235,.13);transition:transform .16s,box-shadow .16s,background .16s}
+.dash-page button:hover{box-shadow:0 7px 16px rgba(37,99,235,.18)}
+.dash-page button.secondary{border:1px solid #f0d7c6}
+.dash-page .field label{font-size:.75rem;font-weight:800;color:#475569;margin-bottom:7px}
+.dash-page .field input,.dash-page .field select,.dash-page .bin-id-input{min-height:46px;padding:11px 13px;border-radius:11px;border-color:#d7e2ef;background:#fff}
+.dash-page .field input:focus,.dash-page .field select:focus,.dash-page .bin-id-input:focus{border-color:#3b82f6;box-shadow:0 0 0 4px rgba(59,130,246,.12);outline:0}
+.dash-page .bin-card{padding:17px;border-radius:16px;background:linear-gradient(180deg,#fff,#f8fbff);border-color:#eee2d8}
+.dash-page .bin-card-head{padding-bottom:10px;border-bottom:1px solid #f0e7df}
+.dash-page .bin-card-head strong{font-size:.92rem;color:#1e40af}
+.dash-page .stepper{gap:10px}
+.dash-page .step{min-height:75px;padding:13px;border-radius:14px;border-color:#ebe1d9;background:#fff;box-shadow:0 3px 10px rgba(50,30,17,.025)}
+.dash-page .step.active{background:#eff6ff;border:1px solid #ef9a67;box-shadow:0 6px 15px rgba(37,99,235,.09)}
+.dash-page .step-num{width:25px;height:25px;background:#dbeafe;color:#8f4b2c}
+.dash-page .step.active .step-num,.dash-page .step.passed .step-num{background:#2563eb}
+.dash-page .summary-box{padding:15px;border-radius:13px;background:#eff6ff;border:1px solid #f0e2d7}
+.dash-page .summary-box strong{font-size:1.2rem;color:#174b83}
+.dash-page .catalog-tabs button{padding:10px 15px;border-radius:10px}
+.dash-page .catalog-tabs button.active{background:#2563eb}
+.dash-page .empty{padding:34px 16px;color:#978980}
+.dash-page .page-actions button{min-height:42px}
+@media(max-width:1050px){.dash-page .kpis.six{grid-template-columns:repeat(3,minmax(0,1fr))}
+.dash-page .kpis.six .kpi-hero{grid-column:auto}}
+@media(max-width:760px){.dash-page .dashboard-hero{min-height:0;padding:25px 22px;border-radius:18px;display:block;margin-bottom:22px}
+.dash-page .hero-copy h2{font-size:1.8rem}
+.dash-page .hero-copy p{font-size:.82rem;max-width:290px}
+.dash-page .hero-actions{display:grid;grid-template-columns:1fr 1fr;margin-top:22px;min-width:0}
+.dash-page .hero-actions button{font-size:.72rem;padding:10px 8px}
+.dash-page .hero-watermark{font-size:8rem;right:4%;bottom:-27px}
+.dash-page .dashboard-section-label{margin:22px 2px 11px;align-items:flex-end}
+.dash-page .dashboard-section-label small{font-size:.65rem;text-align:right}
+.dash-page .kpis.six{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.dash-page .kpi{min-height:112px;padding:14px 13px;border-radius:14px}
+.dash-page .kpi strong{font-size:1.35rem}
+.dash-page .kpi-hero{grid-column:1/-1}
+.dash-page .card{padding:16px;border-radius:15px}
+.dash-page .dash-grid,.dash-page .dash-grid.even,.dash-page .dash-grid.narrow{grid-template-columns:1fr}
+.dash-page .dash-grid .card,.dash-page .dash-grid.even .card{min-height:initial}
+.dash-page .page-head h2{font-size:1.35rem}
+.dash-page .stepper{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.dash-page .step{min-height:68px;padding:10px}
+.dash-page .grid,.dash-page .grid.two,.dash-page .grid.three{grid-template-columns:1fr}
+.dash-page .bin-grid{grid-template-columns:1fr}
+.dash-page .detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.dash-page .catalog-layout{grid-template-columns:1fr}
+.dash-page .dashboard-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}
+.dash-page .page-actions{display:flex;flex-wrap:wrap}}
+@media(max-width:390px){.dash-page .hero-actions{grid-template-columns:1fr}
+.dash-page .detail-grid{grid-template-columns:1fr}}
+/* Ajuste solicitado: indicador principal com a mesma aparência do painel ao lado */
+.dash-page .kpi-hero{
+  background:#fff !important;
+  color:#1e293b !important;
+  border:1px solid #ebe3dc !important;
+  box-shadow:0 5px 18px rgba(53,33,19,.035) !important;
+}
+.dash-page .kpi-hero:before{background:#93c5fd !important}
+.dash-page .kpi-hero .label{color:#83766d !important}
+.dash-page .kpi-hero small{color:#9b8f86 !important}
+.dash-page .kpi-hero strong{color:#174b83 !important}
+
+/* Menu compacto de ações da tabela de lançamentos */
+.row-action-menu{position:relative;display:inline-block}
+.row-action-menu>summary{list-style:none;width:34px;height:32px;display:flex;align-items:center;justify-content:center;gap:3px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;transition:background .15s,border-color .15s}
+.row-action-menu>summary::-webkit-details-marker{display:none}
+.row-action-menu>summary:hover,.row-action-menu[open]>summary{background:var(--surface-2);border-color:#aeb9c7}
+.row-action-menu>summary span{width:4px;height:4px;border-radius:50%;background:#64748b;display:block}
+.row-action-popover{position:fixed;right:auto;top:0;left:0;z-index:9999;min-width:140px;padding:5px;background:#fff;border:1px solid var(--line);border-radius:9px;box-shadow:0 8px 24px rgba(20,35,55,.14);display:flex;flex-direction:column;gap:2px}
+.row-action-popover button{width:100%;height:32px;justify-content:flex-start;padding:0 10px;border:0;border-radius:6px;background:transparent;color:var(--text);font-size:.84rem;font-weight:550;box-shadow:none}
+.row-action-popover button:hover{background:var(--surface-2);border:0;color:var(--primary-dark);transform:none}
+.row-action-popover button.delete-option{color:var(--danger)}
+.row-action-popover button.delete-option:hover{background:var(--danger-bg);color:var(--danger)}
+
+
+/* ===== Lançamentos: visual refinado (escopo .launch-page) ===== */
+.launch-page{--lp-r:8px}
+.launch-page .page-head{align-items:flex-start;margin-bottom:18px}
+.launch-page .page-head h2{font-size:1.4rem;letter-spacing:-.01em}
+.launch-page .back-row{margin-bottom:8px}
+.launch-page .back-row .muted{padding:2px 9px;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--text);font-weight:600;font-size:.78rem;font-variant-numeric:tabular-nums}
+.launch-page .page-actions button{height:36px}
+
+/* Etapas */
+.launch-page .stepper{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:0 0 16px;padding:5px;background:#fff;border:1px solid var(--line);border-radius:var(--lp-r)}
+.launch-page .step{position:relative;display:block;height:auto;padding:11px 12px 11px 50px;border:0;border-radius:6px;background:transparent;color:var(--muted);text-align:left;font-weight:400;font-size:.8rem;line-height:1.3}
+.launch-page .step+.step:before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:1px;background:var(--line-soft)}
+.launch-page .step:hover:not(:disabled){background:var(--surface-2);border-color:transparent}
+.launch-page .step:disabled{opacity:.6;cursor:not-allowed}
+.launch-page .step b{display:block;margin:0 0 1px;font-size:.88rem;font-weight:600;color:var(--text)}
+.launch-page .step .step-num{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:28px;height:28px;margin:0;border:2px solid var(--line);background:#fff;color:var(--muted);font-size:.8rem}
+.launch-page .step.active{background:var(--primary-soft);color:var(--primary-dark)}
+.launch-page .step.active:after{content:"";position:absolute;left:12px;right:12px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--primary)}
+.launch-page .step.active b{color:var(--primary-dark)}
+.launch-page .step.active .step-num{background:var(--primary);border-color:var(--primary);color:#fff}
+.launch-page .step.passed b{color:var(--text)}
+.launch-page .step.passed .step-num{background:var(--ok);border-color:var(--ok);color:#fff}
+
+/* Cartão principal */
+.launch-page>.card{padding:20px 22px;border-radius:var(--lp-r);box-shadow:0 1px 2px rgba(20,35,55,.04)}
+.launch-page>.card>.card-head{margin:-20px -22px 18px;padding:12px 22px;min-height:52px;background:#fff;border-bottom:1px solid var(--line);border-radius:var(--lp-r) var(--lp-r) 0 0}
+.launch-page .card-head h3{display:flex;align-items:center;gap:10px;font-size:1rem}
+.launch-page .card-head h3 .badge{padding:3px 8px;border:1px solid #bcd0ea;background:#fff;color:var(--primary-dark);font-size:.68rem;letter-spacing:.02em}
+.launch-page .notice{display:flex;gap:8px;align-items:flex-start;margin:0 0 18px;padding:10px 14px;border-left-width:4px;border-radius:4px}
+
+/* Campos */
+.launch-page .grid{gap:16px 18px}
+.launch-page .field label{margin-bottom:5px;font-size:.8rem;color:var(--text);font-weight:600}
+.launch-page .field input,.launch-page .field select,.launch-page .bin-id-input{height:38px;border-radius:6px;font-size:.92rem}
+.launch-page .field input:hover,.launch-page .field select:hover,.launch-page .bin-id-input:hover{border-color:#8f9db0}
+.launch-page .field input[readonly],.launch-page .field input:disabled{background:var(--surface-2);border-style:dashed}
+.launch-page .field .hint{line-height:1.35}
+
+/* Rodapé de ações do formulário */
+.launch-page>.card>.actions,.launch-page>.card>form>.actions{margin:22px -22px -20px;padding:14px 22px;background:var(--surface-2);border-top:1px solid var(--line);border-radius:0 0 var(--lp-r) var(--lp-r)}
+.launch-page .actions button[type=submit],.launch-page .actions>button:first-child{height:38px;padding:0 18px}
+.launch-page .actions button.secondary{height:38px}
+
+/* Conferência dos bins */
+.launch-page .table-wrap{border-radius:6px}
+.launch-page th{padding:10px 14px;background:var(--surface-2);font-size:.78rem}
+.launch-page td{padding:9px 14px}
+.launch-page tbody tr:nth-child(even) td{background:#fbfcfd}
+.launch-page tbody tr:hover td{background:#f1f6fc}
+
+/* Pesagem */
+.launch-page .progress{height:8px;border-radius:4px}
+.launch-page .progress span{border-radius:4px;transition:width .3s}
+.launch-page .bin-grid{gap:14px}
+.launch-page .bin-card{padding:14px 16px;border:1px solid var(--line);border-left:4px solid #e0a63b;border-radius:var(--lp-r);box-shadow:0 1px 2px rgba(20,35,55,.04)}
+.launch-page .bin-card:has(.bin-card-head .badge.done){border-left-color:var(--ok)}
+.launch-page .bin-card-head{margin:-14px -16px 12px;padding:10px 16px;background:var(--surface-2);border-bottom:1px solid var(--line-soft)}
+.launch-page .bin-card-head strong{font-size:.95rem}
+.launch-page .bin-card .detail-top{margin-top:12px;padding:9px 12px!important;background:var(--surface-2);border-radius:6px}
+.launch-page .net-preview{font-size:1rem}
+.launch-page .bin-card .hint{margin-top:8px}
+
+/* Consolidação */
+.launch-page .card .card{padding:18px 20px;border-radius:var(--lp-r);background:var(--surface-2)!important;border:1px solid var(--line)}
+.launch-page .card .card>h3{margin:0 0 14px;padding:0;background:none;border:0;font-size:1rem}
+.launch-page .summary-grid{gap:12px}
+.launch-page .summary-box{padding:12px 14px;background:#fff;border:1px solid var(--line);border-radius:6px}
+.launch-page .summary-box small{font-size:.76rem}
+.launch-page .summary-box strong{margin-top:4px;font-size:1.3rem;font-variant-numeric:tabular-nums}
+.launch-page .summary-box:nth-child(4){background:var(--primary-soft);border-color:#bcd0ea}
+.launch-page .summary-box:nth-child(4) strong{color:var(--primary-dark)}
+.launch-page .card .card .actions{margin-top:18px;padding-top:16px}
+
+/* Lista de lançamentos */
+.launch-page .card-head .search{width:340px;max-width:100%;height:36px;padding:0 12px 0 34px;border:1px solid var(--ctl);border-radius:6px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235f6c7b' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 11px center}
+.launch-page .card-head .search:focus{outline:2px solid var(--primary);outline-offset:-1px;border-color:var(--primary)}
+.launch-page table.trips-table{min-width:900px}
+.launch-page .trips-table th.num,.launch-page .trips-table td.num{text-align:right}
+.launch-page .trip-code{color:var(--primary-dark);font-weight:700}
+.launch-page .bin-meter{display:inline-flex;align-items:center;gap:8px;justify-content:flex-end}
+.launch-page .bin-meter .progress{width:54px;height:5px}
+.launch-page .bin-meter.full .progress span{background:var(--ok)}
+.launch-page .badge{gap:6px;padding:3px 9px;border-radius:999px}
+.launch-page .badge:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.launch-page .card-head h3 .badge:before,.launch-page .badge.gray:before{display:none}
+.launch-page .card-head>.badge:not(.gray){border-radius:999px}
+.launch-page .row-action-menu>summary{width:32px;height:30px;border-color:transparent;background:transparent}
+.launch-page tr:hover .row-action-menu>summary,.launch-page .row-action-menu[open]>summary{border-color:var(--line);background:#fff}
+
+@media(max-width:760px){
+ .launch-page .stepper{grid-template-columns:repeat(2,1fr);gap:4px}
+ .launch-page .step+.step:before{display:none}
+ .launch-page>.card{padding:16px}
+ .launch-page>.card>.card-head{margin:-16px -16px 16px;padding:10px 16px}
+ .launch-page>.card>.actions,.launch-page>.card>form>.actions{margin:18px -16px -16px;padding:12px 16px}
+ .launch-page .card-head .search{width:100%}
+ .launch-page .card-head{flex-wrap:wrap}
+}
+
+/* ===== Lançamentos no celular ===== */
+@media(max-width:760px){
+ .launch-page .page-head h2{font-size:1.25rem}
+ .launch-page .page-actions{display:flex;flex-direction:column}
+ .launch-page .page-actions button{width:100%;height:46px}
+
+ /* campos grandes (16px evita o zoom automático do iPhone) */
+ .launch-page .field input,.launch-page .field select,.launch-page .bin-id-input,.launch-page .harvest-input,.launch-page .card-head .search{height:48px!important;font-size:16px!important}
+ .launch-page .bin-id-input{max-width:none;width:100%;min-width:0}
+ .launch-page .harvest-input{min-width:0!important;width:100%;padding:0 10px!important}
+ .launch-page .field label{font-size:.86rem}
+ .launch-page .grid,.launch-page .grid.two,.launch-page .grid.three{grid-template-columns:1fr;gap:14px}
+ .launch-page button{min-height:46px;font-size:1rem}
+ .launch-page button.small{min-height:38px}
+
+ /* etapas compactas: número em cima, nome embaixo */
+ .launch-page .stepper{grid-template-columns:repeat(4,1fr);gap:2px;padding:4px}
+ .launch-page .step{padding:8px 2px 9px;text-align:center;font-size:0;min-height:0}
+ .launch-page .step b{font-size:.7rem;line-height:1.2;text-align:center;margin:0}
+ .launch-page .step .step-num{position:static;transform:none;display:grid;margin:0 auto 4px;width:28px;height:28px}
+ .launch-page .step.active:after{left:8px;right:8px}
+
+ /* botão principal sempre à mão, preso no rodapé da tela */
+ .launch-page>.card>.actions,.launch-page>.card>form>.actions{position:sticky;bottom:0;z-index:5;flex-wrap:nowrap;gap:8px;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 14px rgba(20,35,55,.08)}
+ .launch-page>.card>.actions>button:first-child,.launch-page>.card>form>.actions>button:first-child{flex:2 1 0}
+ .launch-page>.card>.actions>button.secondary,.launch-page>.card>form>.actions>button.secondary{flex:1 1 0}
+ .launch-page .card .card .actions{flex-direction:column}
+ .launch-page .card .card .actions button{width:100%}
+
+ /* conferência: cada bin vira um cartão */
+ .launch-page .romaneio-table{min-width:0}
+ .launch-page .romaneio-table thead{display:none}
+ .launch-page .romaneio-table,.launch-page .romaneio-table tbody{display:block}
+ .launch-page .table-wrap:has(.romaneio-table){border:0;overflow:visible}
+ .launch-page .romaneio-table tr{display:block;margin-bottom:12px;padding:12px 14px;background:#fff;border:1px solid var(--line);border-left:4px solid #e0a63b;border-radius:8px}
+ .launch-page .romaneio-table tr:has(.badge.done){border-left-color:var(--ok)}
+ .launch-page .romaneio-table td{display:block;padding:0 0 10px;border:0;background:none!important;white-space:normal}
+ .launch-page .romaneio-table td:last-child{display:flex;justify-content:space-between;align-items:center;padding:0}
+ .launch-page .romaneio-table td:before{content:attr(data-label);display:block;margin-bottom:4px;font-size:.8rem;font-weight:600;color:var(--muted)}
+ .launch-page .romaneio-table td:last-child:before{margin:0}
+
+ /* pesagem: um bin por vez, bruto e tara lado a lado */
+ .launch-page .bin-grid{grid-template-columns:1fr}
+ .launch-page .bin-card form[data-form=weight] .grid{grid-template-columns:1fr 1fr}
+ .launch-page .bin-card .detail-top{flex-direction:column;align-items:stretch;gap:10px}
+ .launch-page .bin-card .detail-top button{width:100%;height:46px}
+ .launch-page .summary-grid{grid-template-columns:1fr 1fr}
+
+ /* lista: cada lançamento vira um cartão */
+ .launch-page table.trips-table{min-width:0}
+ .launch-page .trips-table thead{display:none}
+ .launch-page .trips-table,.launch-page .trips-table tbody{display:block}
+ .launch-page .table-wrap:has(.trips-table){border:0;overflow:visible}
+ .launch-page .trips-table tr{display:grid;grid-template-columns:1fr auto;column-gap:10px;margin-bottom:12px;padding:12px 14px;background:#fff;border:1px solid var(--line);border-radius:8px}
+ .launch-page .trips-table td{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0;border:0;background:none!important;white-space:normal;text-align:right}
+ .launch-page .trips-table td:before{content:attr(data-label);flex:none;font-size:.8rem;font-weight:600;color:var(--muted);text-align:left}
+ .launch-page .trips-table td:first-child{grid-column:1;grid-row:1;justify-content:flex-start;padding-bottom:8px;font-size:1.05rem}
+ .launch-page .trips-table td:first-child:before,.launch-page .trips-table td.row-actions:before{display:none}
+ .launch-page .trips-table td.row-actions{grid-column:2;grid-row:1;padding:0}
+ .launch-page .trips-table td.empty{display:block;text-align:center}
+ .launch-page .trips-table td.empty:before{display:none}
+ .launch-page .row-action-menu>summary{width:44px;height:44px;border-color:var(--line);background:#fff}
+ .launch-page .row-action-popover button{height:44px;font-size:.95rem}
+}
+
+/* ===== Descarte ===== */
+.discard-page .kpis{border-radius:8px}
+.discard-page .kpi{padding:14px 16px}
+.discard-page .kpi.disc{background:var(--warn-bg)}
+.discard-page .kpi.disc strong{font-size:1.6rem}
+.discard-page .dash-grid.narrow{grid-template-columns:minmax(280px,.6fr) 1.4fr;gap:0 18px}
+.discard-page .card{padding:20px 22px;border-radius:8px;box-shadow:0 1px 2px rgba(20,35,55,.04)}
+.discard-page .card.disc-top{border-top:4px solid #c98a1b}
+.discard-page .card.disc-top>h3{margin:-20px -22px 18px;padding:14px 22px;background:#fff;border-bottom:1px solid var(--line);font-size:1rem}
+.discard-page .card-head{margin:-20px -22px 16px;padding:12px 22px;min-height:52px;background:#fff;border-bottom:1px solid var(--line)}
+.discard-page .card.disc-top .grid{gap:16px}
+.discard-page .card.disc-top .actions{margin:20px 0 0;padding:0;border:0}
+.discard-page .card.disc-top .actions button{width:100%;height:42px;background:#b9770e;border-color:#b9770e}
+.discard-page .card.disc-top .actions button:hover{background:#9a620a;border-color:#9a620a}
+.discard-page .discard-table{min-width:480px}
+.discard-page .discard-table th.num,.discard-page .discard-table td.num{text-align:right}
+.discard-page .disc-kg b{color:var(--warn);font-size:.95rem}
+.discard-page .card-head .badge.warn:before{display:none}
+
+@media(max-width:760px){
+ .discard-page .kpis.three{grid-template-columns:1fr 1fr}
+ .discard-page .kpis.three .kpi:first-child{grid-column:1/-1}
+ .discard-page .card{padding:16px}
+ .discard-page .card.disc-top>h3{margin:-16px -16px 16px;padding:12px 16px}
+ .discard-page .card-head{margin:-16px -16px 14px;padding:10px 16px}
+ .discard-page .card.disc-top .actions button{height:50px;font-size:1.02rem}
+
+ .discard-page .discard-table{min-width:0}
+ .discard-page .discard-table thead{display:none}
+ .discard-page .discard-table,.discard-page .discard-table tbody{display:block}
+ .discard-page .table-wrap{border:0;overflow:visible}
+ .discard-page .discard-table tr{display:grid;grid-template-columns:1fr auto;column-gap:10px;margin-bottom:12px;padding:12px 14px;background:#fff;border:1px solid var(--line);border-left:4px solid #c98a1b;border-radius:8px}
+ .discard-page .discard-table td{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:5px 0;border:0;background:none!important;white-space:normal;text-align:right}
+ .discard-page .discard-table td:before{content:attr(data-label);flex:none;font-size:.8rem;font-weight:600;color:var(--muted);text-align:left}
+ .discard-page .discard-table td:first-child{grid-column:1;grid-row:1;justify-content:flex-start;font-weight:600;font-size:1rem}
+ .discard-page .discard-table td:first-child:before,.discard-page .discard-table td.disc-kg:before,.discard-page .discard-table td.row-actions:before{display:none}
+ .discard-page .discard-table td.disc-kg{grid-column:2;grid-row:1}
+ .discard-page .disc-kg b{font-size:1.15rem}
+ .discard-page .discard-table td.row-actions{padding:8px 0 0}
+ .discard-page .discard-table td.row-actions button{width:100%;height:44px;font-size:.95rem}
+ .discard-page .discard-table td.empty{display:block;text-align:center}
+ .discard-page .discard-table td.empty:before{display:none}
+}
+</style>
+</head>
+<body>
+<div class="shell" id="appShell">
+  <div class="mobile-overlay" data-action="close-menu" aria-hidden="true"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark"><svg viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg></div>
+      <div><h1>Recepção</h1><p>Controle de Bins</p></div>
+    </div>
+    <nav class="nav" aria-label="Menu principal">
+      <div class="nav-section-label">Visão geral</div>
+      <button data-nav="dashboard" class="active" title="Painel">
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="5" rx="1.5"/><rect x="13.5" y="11.5" width="7" height="9" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/></svg></span>
+        <span class="nav-copy"><strong>Painel</strong><small>Visão geral e indicadores</small></span>
+      </button>
+      <div class="nav-section-label">Operações</div>
+      <button data-nav="trips" title="Lançamentos">
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/><rect x="3" y="3" width="18" height="18" rx="5"/></svg></span>
+        <span class="nav-copy"><strong>Lançamentos</strong><small>Recebimento de bins</small></span>
+      </button>
+      <button data-nav="discard" title="Descarte">
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m-9 0 1 13h10l1-13M10 11v5m4-5v5"/></svg></span>
+        <span class="nav-copy"><strong>Descarte</strong><small>Bins descartados</small></span>
+      </button>
+      <div class="nav-section-label">Configurações</div>
+      <button data-nav="catalogs" title="Cadastros">
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><ellipse cx="10" cy="5" rx="7" ry="3"/><path d="M3 5v6c0 1.7 3.1 3 7 3m-7-9v6c0 1.7 3.1 3 7 3m4-4 3 2 4-4M3 11v6c0 1.7 3.1 3 7 3"/></svg></span>
+        <span class="nav-copy"><strong>Cadastros</strong><small>Fazendas, talhões e equipe</small></span>
+      </button>
+      <div class="nav-section-label">Relatórios</div>
+      <button data-nav="reports" title="Relatórios">
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 20V4m0 16h15M8 16l3-4 3 2 5-7"/><path d="M16 7h3v3"/></svg></span>
+        <span class="nav-copy"><strong>Relatórios</strong><small>Exportação e indicadores</small></span>
+      </button>
+    </nav>
+  </aside>
+  <main class="workspace">
+    <header class="app-topbar">
+      <div class="app-topbar-left">
+        <button class="mobile-menu-toggle" type="button" data-action="toggle-menu" aria-label="Recolher menu" aria-expanded="true">☰</button>
+        <div class="app-topbar-brand">
+          <span class="topbar-kicker"></span>
+          <strong>Controle de Recepção</strong>
+        </div>
+      </div>
+    </header>
+    <div class="page" id="pageContent"></div>
+  </main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="modalRoot"></div>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+'use strict';
+const STORAGE_KEY = 'packing_carlini_recebimento_v2';
+const $ = (id) => document.getElementById(id);
+const esc = (value) => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nowLocal = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0,16); };
+const makeId = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'id-' + Date.now() + '-' + Math.random().toString(16).slice(2);
+const money = (n, digits=1) => (Number(n)||0).toLocaleString('pt-BR',{minimumFractionDigits:0,maximumFractionDigits:digits});
+const dateTime = (s) => s ? new Date(s).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}) : '—';
+const dateOnly = (s) => s ? new Date(s).toLocaleDateString('pt-BR') : '—';
+const minutesBetween = (a,b) => a && b ? Math.round((new Date(b)-new Date(a))/60000) : null;
+const fmtMinutes = (n) => n == null || !Number.isFinite(n) ? '—' : `${Math.floor(n/60)}h ${String(Math.abs(n)%60).padStart(2,'0')}min`;
+const sum = (arr, fn) => arr.reduce((s,x)=>s+(Number(fn(x))||0),0);
+const DEFAULT_TRACTORS = [
+  ['01','MF 50X'],['03','VALMET 685'],['05','VALMET 785'],['06','VALMET 785'],['08','VALMET 785'],['09','MF 265'],
+  ['14','VALMET 785'],['15','VALMET BF 75'],['16','VALMET 785'],['18','JD 5705'],['19','NH TT3880'],['20','NH TT3880'],
+  ['21','NH TL75'],['22','JD 5705'],['23','NH TL75'],['24','VALTRA A750F 4X4'],['25','VALTRA A750F 4X4'],['26','AGRITECH 1155'],
+  ['27','JD 5060E'],['28','JD 5060E'],['29','JD 5080E'],['30','JD 5080E'],['31','JD 5080E'],['32','JD 5060E'],['33','JD 6100J']
+].map(([number,model])=>({id:`tractor-${number}`,name:`${number} - ${model}`}));
+const tractorNumber = (name) => { const m=String(name||'').trim().match(/^(?:TRATOR\s*)?0*(\d{1,3})(?=\s|[-–:]|$)/i); return m?String(Number(m[1])).padStart(2,'0'):null; };
+const mergeDefaultTractors = (saved=[]) => {
+  const list=Array.isArray(saved)?saved:[];
+  const used=new Set();
+  const seeded=DEFAULT_TRACTORS.map(def=>{
+    const idx=list.findIndex((x,i)=>!used.has(i)&&tractorNumber(x?.name)===tractorNumber(def.name));
+    if(idx<0)return {...def};
+    used.add(idx);
+    return {...def,...list[idx],name:def.name}; // mantém IDs já vinculados a lançamentos antigos
+  });
+  const seededNumbers=new Set(DEFAULT_TRACTORS.map(x=>tractorNumber(x.name)).filter(Boolean));
+  const extras=list.filter((x,i)=>!used.has(i)&&x&&typeof x.name==='string'&&!seededNumbers.has(tractorNumber(x.name))&&!seeded.some(d=>d.name.toLocaleLowerCase('pt-BR')===x.name.trim().toLocaleLowerCase('pt-BR')));
+  return [...seeded,...extras];
+};
+const DEFAULT_PEOPLE = [
+  'ANTONIO CARLOS NUNES',
+  'MARCIO JOSE CONTO',
+  'VALDECIR RODRIGUES DE OLIVEIRA',
+  'VALDINEI JOSÉ DE OLIVEIRA',
+  'LUIS CARLOS ALVES PEREIRA',
+  'FABIO SANCHES DA SILVA',
+  'PAULO SÉRGIO CONTO',
+  'ANDERSON JOSE BARBOSA',
+  'ALEXANDRE APARECIDO ALVES',
+  'BENEDITO ANTONIO CORREA DA SILVA',
+  'LEOVALDO FERREIRA DE LIMA',
+  'ALESSANDRO PEREIRA DO CARMO',
+  'EDVALDO APARECIDO BRUNO DA SILVA',
+  'GABRIEL HENRIQUE SILVA DO CARMO',
+  'BRUNO GOLIAS PIMENTEL',
+  'MATHEUS HENRIQUE FERREIRA',
+  'ANDRIGO DE OLIVEIRA BORGES',
+  'JOSIAS DANIEL DIAS',
+  'EDIVALDO FERREIRA DA SILVA',
+  'JOÃO PEDRO MADALENA MINSON',
+  'RAFAEL APARECIDO MENDES'
+].map((name,index)=>({id:`person-default-${String(index+1).padStart(2,'0')}`,name}));
+const personKey = value => String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim().toLocaleUpperCase('pt-BR');
+const farmKey = value => personKey(value).replace(/^FAZENDA\s+/, '');
+// Quadras oficiais de abacate, com área em hectares, conforme a relação recebida.
+const DEFAULT_PLOTS = [
+  ["Santa Cecília","11",10.5000],
+  ["Santa Cecília","33",3.9833],
+  ["Santa Cecília","34",2.4497],
+  ["Santa Cecília","36",6.1800],
+  ["Santa Cecília","37",18.6763],
+  ["Santa Cecília","38",3.4896],
+  ["Santa Cecília","39",3.6327],
+  ["Santa Cecília","40",6.9000],
+  ["Santa Cecília","41",13.4261],
+  ["Santa Cecília","42",12.0834],
+  ["Santa Cecília","43",7.3445],
+  ["Santa Cecília","44",4.8624],
+  ["Santa Cecília","45",5.7182],
+  ["Santa Cecília","46",5.8972],
+  ["Santa Cecília","47",1.5578],
+  ["Santa Cecília","48",2.4227],
+  ["Santa Cecília","49",2.7099],
+  ["Santa Cecília","50",5.8202],
+  ["Santa Cecília","51",4.2654],
+  ["Santa Cecília","52",3.3396],
+  ["Santa Cecília","54",1.8000],
+  ["Santa Cecília","55",11.2501],
+  ["Santa Cecília","56",13.3942],
+  ["Santa Cecília","57",10.9585],
+  ["Santa Cecília","58",9.3027],
+  ["Santa Cecília","59",5.6399],
+  ["Santa Cecília","60",7.0069],
+  ["Santa Cecília","61",7.1198],
+  ["Santa Cecília","62",5.0570],
+  ["Santa Cecília","63",15.5700],
+  ["Santa Cecília","64",3.4200],
+  ["Santa Cecília","65",7.9095],
+  ["Santa Cecília","66",8.5081],
+  ["Santa Cecília","67",3.1181],
+  ["Santa Cecília","68",4.4623],
+  ["Santa Cecília","69",10.1150],
+  ["Santa Cecília","70",7.5467],
+  ["Santa Cecília","71",6.0631],
+  ["Santa Cecília","72",5.6328],
+  ["Santa Cecília","73",5.7784],
+  ["Santa Cecília","74",5.5128],
+  ["Santa Cecília","75",4.9874],
+  ["Santa Cecília","76",6.5296],
+  ["Santa Cecília","77",5.5922],
+  ["Santa Cecília","78",7.0410],
+  ["Santa Cecília","79",2.1301],
+  ["Santa Cecília","80",6.5249],
+  ["Santa Cecília","81",9.7287],
+  ["Santa Cecília","82",6.3999],
+  ["Santa Cecília","83",8.9256],
+  ["Santa Cecília","84",7.0019],
+  ["Santa Cecília","85",2.2335],
+  ["Santa Cecília","86",3.2657],
+  ["Santa Cecília","87",4.2188],
+  ["Santa Cecília","88",4.6860],
+  ["Santa Cecília","89",7.2258],
+  ["Santa Cecília","90",16.9742],
+  ["Santa Cecília","91",10.9200],
+  ["Santa Cecília","92",15.8973],
+  ["Santa Cecília","93",6.9155],
+  ["Santa Cecília","94",14.8503],
+  ["Santa Elisa","8",2.1400],
+  ["Santa Elisa","16",1.2900],
+  ["Santa Elisa","17",1.2400],
+  ["Santa Elisa","18",14.2500],
+  ["Santa Elisa","21",9.0000],
+  ["Santa Elisa","22",12.7000],
+  ["Santa Elisa","23",9.6700],
+  ["Santa Elisa","24",16.1600]
+];
+const mergeDefaultPlots = (saved=[], farms=[]) => {
+  const list=Array.isArray(saved)?saved:[];
+  const used=new Set();
+  const seeded=DEFAULT_PLOTS.map(([farmLabel,name,area])=>{
+    const farm=farms.find(x=>farmKey(x?.name)===farmKey(farmLabel));
+    if(!farm) return null;
+    const idx=list.findIndex((x,i)=>!used.has(i)&&x?.farmId===farm.id&&String(x?.name??'').trim().toLocaleUpperCase('pt-BR')===name.toLocaleUpperCase('pt-BR'));
+    if(idx<0) return {id:`plot-${farm.id}-${name.replace(/[^a-z0-9]+/gi,'-')}`,farmId:farm.id,name,area};
+    used.add(idx);
+    return {...list[idx],farmId:farm.id,name,area}; // conserva o ID para manter vínculos de viagens existentes
+  }).filter(Boolean);
+  const seededKeys=new Set(seeded.map(x=>`${x.farmId}||${String(x.name).trim().toLocaleUpperCase('pt-BR')}`));
+  const extras=[];
+  list.forEach((x,i)=>{
+    if(used.has(i)||!x||typeof x.name!=='string') return;
+    const key=`${x.farmId}||${x.name.trim().toLocaleUpperCase('pt-BR')}`;
+    if(seededKeys.has(key)||extras.some(y=>`${y.farmId}||${y.name.trim().toLocaleUpperCase('pt-BR')}`===key)) return;
+    extras.push(x);
+  });
+  return [...seeded,...extras];
+};
+const mergeDefaultPeople = (saved=[]) => {
+  const list=Array.isArray(saved)?saved:[];
+  const used=new Set();
+  const seeded=DEFAULT_PEOPLE.map(def=>{
+    const idx=list.findIndex((x,i)=>!used.has(i)&&personKey(x?.name)===personKey(def.name));
+    if(idx<0)return {...def};
+    used.add(idx);
+    return {...def,...list[idx],name:def.name}; // preserva IDs já usados em lançamentos antigos
+  });
+  const defaultNames=new Set(DEFAULT_PEOPLE.map(x=>personKey(x.name)));
+  const extras=list.filter((x,i)=>!used.has(i)&&x&&typeof x.name==='string'&&!defaultNames.has(personKey(x.name)));
+  return [...seeded,...extras];
+};
+const emptyState = () => { const farms=[{id:'farm-cecilia',name:'Santa Cecília'},{id:'farm-elisa',name:'Santa Elisa'}]; return {version:2,sequence:0,farms,tractors:DEFAULT_TRACTORS.map(x=>({...x})),tractorCatalogSeeded:true,people:DEFAULT_PEOPLE.map(x=>({...x})),peopleCatalogSeeded:true,plots:mergeDefaultPlots([],farms),plotsCatalogSeeded:true,trips:[],discards:[],binIdsManual:true}; };
+let state = emptyState();
+let serverRevision = 0;
+let serverReady = false;
+let saveQueue = Promise.resolve();
+let apiPassword = '';
+let page = 'dashboard';
+let activeTripId = null;
+let selectedTripId = null;
+let editingCompletedTrip = false;
+let catalogType = 'farms';
+let editingCatalogId = null;
+let toastTimer = null;
+
+function loadState(){ return emptyState(); }
+async function apiRequest(method, body){
+  if(!apiPassword){
+    apiPassword=window.prompt('Digite a senha de acesso do Controle de Recepção:')||'';
+    if(!apiPassword) throw new Error('Acesso cancelado.');
+  }
+  const response=await fetch('/.netlify/functions/state',{
+    method, headers:{'Content-Type':'application/json','Authorization':`Bearer ${apiPassword}`},
+    ...(body?{body:JSON.stringify(body)}:{})
+  });
+  if(response.status===401){apiPassword='';throw new Error('Senha incorreta ou não autorizada.');}
+  const payload=await response.json().catch(()=>({}));
+  if(!response.ok){const err=new Error(payload.error||'Falha na comunicação com o banco.');err.status=response.status;throw err;}
+  return payload;
+}
+async function initializeFromServer(){
+  try{
+    const result=await apiRequest('GET');
+    if(result.data){state=normalizeState(result.data);serverRevision=Number(result.revision)||0;}
+    else {state=emptyState();serverRevision=0;}
+    serverReady=true;
+    render();
+    if(!result.data) saveState();
+  }catch(error){
+    console.error('Falha ao carregar dados do Neon:',error);
+    $('pageContent').innerHTML=`<div class="card" style="max-width:650px;margin:40px auto"><h2>Não foi possível conectar ao banco</h2><p>${esc(error.message)}</p><p class="muted">Confira a senha de acesso e a configuração do Netlify. Nenhum dado foi salvo localmente.</p><div class="actions"><button onclick="location.reload()">Tentar novamente</button></div></div>`;
+  }
+}
+function normalizeState(v){
+  const base=emptyState();
+  const saved=v&&typeof v==='object'?v:{};
+  const savedTractors=Array.isArray(saved.tractors)?saved.tractors:[];
+  const savedPeople=Array.isArray(saved.people)?saved.people:[];
+  // Migra versões anteriores adicionando a frota e a equipe informadas sem apagar cadastros extras.
+  // As marcas evitam que itens excluídos manualmente reapareçam em carregamentos seguintes.
+  const tractors=saved.tractorCatalogSeeded===true?savedTractors:mergeDefaultTractors(savedTractors);
+  const people=saved.peopleCatalogSeeded===true?savedPeople:mergeDefaultPeople(savedPeople);
+  const farms=Array.isArray(saved.farms)&&saved.farms.length?saved.farms:base.farms;
+  const savedPlots=Array.isArray(saved.plots)?saved.plots:[];
+  const plots=saved.plotsCatalogSeeded===true?savedPlots:mergeDefaultPlots(savedPlots,farms);
+  const savedTrips=Array.isArray(saved.trips)?saved.trips:[];
+  // Os números sequenciais antigos eram apenas posições na viagem, não identificações físicas dos bins.
+  // Na primeira atualização, são limpos para não aparecerem como números reais nos relatórios antigos.
+  const trips=saved.binIdsManual===true?savedTrips:savedTrips.map(t=>({...t,bins:(Array.isArray(t.bins)?t.bins:[]).map(b=>({...b,number:''}))}));
+  return {version:2,sequence:Number(saved.sequence)||0,farms,tractors,tractorCatalogSeeded:true,people,peopleCatalogSeeded:true,plots,plotsCatalogSeeded:true,trips,discards:Array.isArray(saved.discards)?saved.discards:[],binIdsManual:true};
+}
+function saveState(){
+  if(!serverReady) return false;
+  const snapshot=JSON.parse(JSON.stringify(state));
+  saveQueue=saveQueue.then(async()=>{
+    try{
+      const result=await apiRequest('PUT',{data:snapshot,revision:serverRevision});
+      serverRevision=Number(result.revision)||serverRevision+1;
+    }catch(error){
+      console.error('Falha ao salvar no Neon:',error);
+      if(error.status===409){serverReady=false;toast('Conflito: outro usuário alterou os dados. Recarregue para evitar sobrescrever informações.');}
+      else toast(`Erro ao salvar no banco: ${error.message}`);
+    }
+  });
+  return true;
+}
+function toast(message){ const t=$('toast'); t.textContent=message; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2800); }
+function setPage(next){ page=next; editingCatalogId=null; render(); }
+function getTrip(id){return state.trips.find(t=>t.id===id)||null;}
+function activeTrip(){return getTrip(activeTripId);}
+function nextTripCode(){state.sequence+=1; return 'BINS-'+String(state.sequence).padStart(5,'0');}
+function newTrip(){
+  const open=state.trips.find(t=>t.status==='open');
+  if(open){activeTripId=open.id; page='new'; render(); toast('Você já tem um lançamento em andamento.'); return;}
+  const trip={id:makeId(),code:nextTripCode(),status:'open',step:1,arrivalDateTime:nowLocal(),farmId:'',tractorId:'',driverId:'',plotId:'',crewLeadId:'',expectedBins:0,variety:'HASS',bins:[],receiverId:'',createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};
+  state.trips.unshift(trip); activeTripId=trip.id; saveState(); page='new'; render();
+}
+function updateTrip(trip){trip.updatedAt=new Date().toISOString();saveState();}
+function allBins(trips=state.trips){return trips.flatMap(t=>t.bins||[]);}
+function tripTotals(t){const bins=t.bins||[];const weighed=bins.filter(b=>b.weighed);const times=weighed.map(b=>b.minutes).filter(x=>x!=null&&x>=0);return {count:bins.length,weighed:weighed.length,gross:sum(weighed,b=>b.gross),tare:sum(weighed,b=>b.tare),net:sum(weighed,b=>b.net),avg:weighed.length?sum(weighed,b=>b.net)/weighed.length:0,avgMin:times.length?Math.round(sum(times,x=>x)/times.length):null};}
+function groupBy(trips,keyFn){const m=new Map();trips.forEach(t=>{const label=keyFn(t);if(!label)return;const x=m.get(label)||{label,trips:0,bins:0,net:0};x.trips++;x.bins+=(t.bins||[]).filter(b=>b.weighed).length;x.net+=tripTotals(t).net;m.set(label,x);});return [...m.values()].sort((a,b)=>b.net-a.net);}
+
+function renderReports(){
+ const completed=state.trips.filter(t=>t.status==='done');
+ const open=state.trips.filter(t=>t.status==='open');
+ const bins=allBins(completed).filter(b=>b.weighed);
+ const net=sum(bins,b=>b.net),gross=sum(bins,b=>b.gross);
+ const discards=state.discards||[];
+ const discKg=sum(discards,d=>d.kg);
+ return `<div class="page-back"><button data-nav="dashboard">← Voltar ao painel</button></div>
+ <div class="page-head"><div><h2>Relatórios</h2><p>Consulte os indicadores e exporte os dados da operação para Excel.</p></div></div>
+ <div class="kpis six">
+  <div class="kpi"><div class="label">Viagens concluídas</div><strong>${completed.length}</strong><small>Recepções finalizadas</small></div>
+  <div class="kpi"><div class="label">Em andamento</div><strong>${open.length}</strong><small>Viagens não finalizadas</small></div>
+  <div class="kpi"><div class="label">Bins pesados</div><strong>${bins.length}</strong><small>Somente bins concluídos</small></div>
+  <div class="kpi"><div class="label">Peso líquido</div><strong>${money(net)} kg</strong><small>Recebimento concluído</small></div>
+  <div class="kpi"><div class="label">Peso bruto</div><strong>${money(gross)} kg</strong><small>Recebimento concluído</small></div>
+  <div class="kpi disc"><div class="label">Descarte</div><strong>${money(discKg)} kg</strong><small>${discards.length} registro(s)</small></div>
+ </div>
+ <div class="card" style="margin-top:18px">
+  <div class="card-head"><h3>Exportação para Excel</h3></div>
+  <p class="muted">Gere um arquivo com os dados completos do painel, lançamentos, pesagens individuais dos bins e descartes.</p>
+  <div class="grid two" style="margin:16px 0">
+   <div class="summary-box"><small>Planilhas incluídas</small><strong>4 abas</strong><span class="hint">Painel, Lançamentos, Bins e Descartes</span></div>
+   <div class="summary-box"><small>Conteúdo</small><strong>Dados completos</strong><span class="hint">Viagens concluídas e em andamento, com situação identificada</span></div>
+  </div>
+  <div class="actions"><button data-action="export-excel">↓ Exportar relatório Excel</button></div>
+ </div>`;
+}
+
+function render(){
+  const content=$('pageContent');
+  if(page==='dashboard')content.innerHTML=renderDashboard();
+  else if(page==='new')content.innerHTML=renderNew();
+  else if(page==='trips')content.innerHTML=renderTrips();
+  else if(page==='discard')content.innerHTML=renderDiscard();
+  else if(page==='catalogs')content.innerHTML=renderCatalogs();
+  else if(page==='reports')content.innerHTML=renderReports();
+  else if(page==='backup')content.innerHTML=renderBackup();
+  else if(page==='detail')content.innerHTML=renderDetail();
+  else content.innerHTML=renderDashboard();
+  document.querySelectorAll('.nav [data-nav]').forEach(btn=>{
+    const activePage=page==='detail'?'trips':page;
+    btn.classList.toggle('active',btn.dataset.nav===activePage);
+  });
+}
+let discardFarmId='';
+const dDate=s=>s?String(s).slice(0,10).split('-').reverse().join('/'):'—';
+function discFarm(d){return state.farms.find(f=>f.id===d.farmId)?.name||d.farmName||'—';}
+function discPlot(d){return state.plots.find(p=>p.id===d.plotId)?.name||d.plotName||'—';}
+function dayKey(s){const d=new Date(s);if(isNaN(d))return null;return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function renderDashboard(){
+  // Os indicadores gerenciais consideram somente viagens concluídas e bins efetivamente pesados.
+  const completed=state.trips.filter(t=>t.status==='done').slice().sort((a,b)=>new Date(b.completedAt||b.updatedAt||0)-new Date(a.completedAt||a.updatedAt||0));
+  const open=state.trips.filter(t=>t.status==='open');
+  const doneBins=allBins(completed).filter(b=>b.weighed);
+  const net=sum(doneBins,b=>b.net);
+  const gross=sum(doneBins,b=>b.gross);
+  const avg=doneBins.length?net/doneBins.length:0;
+  const validTimes=doneBins.map(b=>b.minutes).filter(n=>n!=null&&Number.isFinite(Number(n))&&Number(n)>=0).map(Number);
+  const avgMinutes=validTimes.length?Math.round(sum(validTimes,n=>n)/validTimes.length):null;
+  const recent=state.trips.slice().sort((a,b)=>new Date(b.updatedAt||b.createdAt||0)-new Date(a.updatedAt||a.createdAt||0)).slice(0,7);
+  const discards=state.discards||[];
+  const discKg=sum(discards,d=>d.kg);
+  const w=(v,m)=>m>0?Math.max(2,Math.round(v/m*100)):0;
+
+  // Fazenda > talhão
+  const farmMap=new Map();
+  completed.forEach(t=>{
+    const farm=farmName(t),plot=plotName(t),tot=tripTotals(t);
+    const f=farmMap.get(farm)||{farm,net:0,bins:0,plots:new Map()};
+    f.net+=tot.net;f.bins+=tot.weighed;
+    const p=f.plots.get(plot)||{plot,net:0,bins:0,trips:0};
+    p.net+=tot.net;p.bins+=tot.weighed;p.trips++;
+    f.plots.set(plot,p);farmMap.set(farm,f);
+  });
+  const farms=[...farmMap.values()].sort((a,b)=>b.net-a.net);
+  const maxPlot=Math.max(0,...farms.flatMap(f=>[...f.plots.values()].map(p=>p.net)));
+  const farmBlocks=farms.length?farms.map(f=>{
+    const share=net?Math.round(f.net/net*100):0;
+    const plots=[...f.plots.values()].sort((a,b)=>b.net-a.net);
+    return `<div class="farm-block"><div class="farm-top"><b>${esc(f.farm)}</b><span><b>${money(f.net)} kg</b> <span class="muted">· ${share}% do total</span></span></div>${plots.map(p=>`<div class="plot-row" title="${p.trips} viagem(ns) · ${p.bins} bins"><span class="muted">Talhão ${esc(p.plot)}</span><div class="bar"><i style="width:${w(p.net,maxPlot)}%"></i></div><span class="num">${money(p.net)} kg</span></div>`).join('')}</div>`;
+  }).join(''):'<div class="empty">Os volumes por fazenda e talhão aparecem após a conclusão das viagens.</div>';
+
+  // Tratorista
+  const driverMap=new Map();
+  completed.forEach(t=>{
+    const driver=personName(t.driverId,t.driverName)||'Não informado',tot=tripTotals(t);
+    const x=driverMap.get(driver)||{driver,trips:0,bins:0,net:0};
+    x.trips++;x.bins+=tot.weighed;x.net+=tot.net;driverMap.set(driver,x);
+  });
+  const drivers=[...driverMap.values()].sort((a,b)=>b.net-a.net);
+  const maxDriver=drivers.length?drivers[0].net:0;
+  const driverRows=drivers.length?drivers.map((g,i)=>`<div class="plot-row rank-row"><span class="rank-n">${i+1}</span><span><b>${esc(g.driver)}</b><small class="muted" style="display:block;font-size:.72rem">${g.trips} viagem(ns) · ${g.bins} bins</small></span><div class="bar dark"><i style="width:${w(g.net,maxDriver)}%"></i></div><span class="num">${money(g.net)} kg</span></div>`).join(''):'<div class="empty">Os volumes por tratorista aparecem após a conclusão das viagens.</div>';
+
+  // Recebimento por dia (últimos 7 dias com recebimento)
+  const dayMap=new Map();
+  completed.forEach(t=>{const k=dayKey(t.completedAt||t.updatedAt||t.arrivalDateTime);if(!k)return;dayMap.set(k,(dayMap.get(k)||0)+tripTotals(t).net);});
+  const days=[...dayMap.entries()].sort((a,b)=>a[0].localeCompare(b[0])).slice(-7);
+  const maxDay=Math.max(0,...days.map(d=>d[1]));
+  const dayCols=days.length?`<div class="cols">${days.map(([k,v])=>`<div class="col" title="${money(v)} kg"><span class="cv">${money(v/1000,1)} t</span><div class="bw"><i style="height:${w(v,maxDay)}%"></i></div><span>${k.slice(8)}/${k.slice(5,7)}</span></div>`).join('')}</div>`:'<div class="empty">Sem recebimentos concluídos ainda.</div>';
+
+  // Descarte por fazenda + talhão
+  const dm=new Map();
+  discards.forEach(d=>{const k=discFarm(d)+'||'+discPlot(d);const x=dm.get(k)||{farm:discFarm(d),plot:discPlot(d),kg:0};x.kg+=Number(d.kg)||0;dm.set(k,x);});
+  const dg=[...dm.values()].sort((a,b)=>b.kg-a.kg).slice(0,5);
+  const maxD=dg.length?dg[0].kg:0;
+  const discRows=dg.length?dg.map(g=>`<div class="disc-row"><div class="disc-lab"><span>${esc(g.farm)} · Talhão ${esc(g.plot)}</span><b>${money(g.kg)} kg</b></div><div class="bar amber"><i style="width:${w(g.kg,maxD)}%"></i></div></div>`).join(''):'<div class="empty">Nenhum descarte lançado.</div>';
+
+  const tripRows=completed.length?completed.map(t=>{
+    const totals=tripTotals(t);
+    return `<tr><td><b>${esc(t.code)}</b></td><td>${dateOnly(t.arrivalDateTime)}</td><td>${esc(farmName(t))}</td><td>${esc(plotName(t))}</td><td>${esc(personName(t.driverId,t.driverName))}</td><td><b>${totals.weighed}</b> / ${t.expectedBins||t.bins.length}</td><td>${money(totals.gross)} kg</td><td><b>${money(totals.net)} kg</b></td></tr>`;
+  }).join(''):'<tr><td colspan="8" class="empty">Nenhuma viagem concluída ainda.</td></tr>';
+
+  return `<div class="dash-page"><section class="dashboard-hero">
+    <div class="hero-copy">
+      <h2>Recepção de <em>Bins</em></h2>
+      <p>Indicadores Gerais</p>
+    </div>
+    <div class="hero-actions">
+      <button class="hero-primary" data-action="new-trip"><span>＋</span> Nova recepção</button>
+      <button class="hero-secondary" data-nav="discard">Registrar descarte <span>↗</span></button>
+    </div>
+    <div class="hero-watermark">RECEPÇÃO DE BINS</div>
+  </section>
+  <div class="dashboard-section-label"><span>Resumo da operação</span><small>Indicadores das recepções concluídas</small></div>
+  <div class="kpis six">
+    <div class="kpi kpi-hero"><div class="label">Peso líquido recebido</div><strong>${money(net)} kg</strong><small>${doneBins.length} bins · ${completed.length} viagem(ns) concluída(s)</small></div>
+    <div class="kpi"><div class="label">Bins recebidos</div><strong>${doneBins.length}</strong><small>Somente bins pesados</small></div>
+    <div class="kpi"><div class="label">Peso médio por bin</div><strong>${money(avg)} kg</strong><small>Peso líquido médio</small></div>
+    <div class="kpi"><div class="label">Peso bruto</div><strong>${money(gross)} kg</strong><small>Soma dos pesos brutos</small></div>
+    <div class="kpi"><div class="label">Colheita → chegada</div><strong>${fmtMinutes(avgMinutes)}</strong><small>Tempo médio</small></div>
+    <div class="kpi disc"><div class="label">Descarte (fora dos totais)</div><strong>${money(discKg)} kg</strong><small>${discards.length} lançamento(s)</small></div>
+  </div>
+  ${open.length?`<div class="card"><div class="card-head"><h3>Recepção em andamento</h3><span class="badge warn">${open.length} aberta(s) · fora dos totais</span></div>${open.map(t=>`<div class="detail-top" style="padding:9px 0;border-top:1px solid var(--line)"><div><b>${esc(t.code)}</b><div class="muted" style="font-size:.82rem">${esc(farmName(t))} · ${esc(plotName(t))} · ${dateTime(t.arrivalDateTime)}</div><div class="progress" style="width:min(360px,70vw);margin-top:7px"><span style="width:${t.bins.length?Math.round(t.bins.filter(b=>b.weighed).length/t.bins.length*100):0}%"></span></div><div class="hint">${t.bins.filter(b=>b.weighed).length} de ${t.expectedBins||t.bins.length} bins pesados</div></div><button data-action="continue-trip" data-id="${t.id}">Continuar</button></div>`).join('')}</div>`:''}
+  <div class="dashboard-section-label"><span>Desempenho da operação</span><small>Volumes por origem e responsável</small></div>
+  <div class="dash-grid">
+    <div class="card"><div class="card-head"><h3>Volume por fazenda e talhão</h3><span class="muted" style="font-size:.78rem">Peso líquido · viagens concluídas</span></div>${farmBlocks}</div>
+    <div class="card"><div class="card-head"><h3>Volume por tratorista</h3><span class="muted" style="font-size:.78rem">Peso líquido · viagens concluídas</span></div>${driverRows}</div>
+  </div>
+  <div class="dashboard-section-label"><span>Movimentação</span><small>Histórico diário e perdas</small></div>
+  <div class="dash-grid even">
+    <div class="card"><div class="card-head"><h3>Recebimento por dia</h3><span class="muted" style="font-size:.78rem">Últimos dias com recebimento</span></div>${dayCols}</div>
+    <div class="card disc-top"><div class="card-head"><h3>Descarte</h3><button class="secondary small" data-nav="discard">Abrir</button></div><div class="disc-total">${money(discKg)} <small>kg descartados</small></div><div class="hint" style="margin:0 0 12px">Contabilizado separado do volume recebido.</div>${discRows}</div>
+  </div>
+  <div class="card"><div class="card-head"><h3>Total de bins por viagem</h3><span class="muted" style="font-size:.78rem">Detalhamento por lançamento concluído</span></div><div class="table-wrap"><table><thead><tr><th>Lançamento</th><th>Data</th><th>Fazenda</th><th>Quadra</th><th>Tratorista</th><th>Bins pesados</th><th>Peso bruto</th><th>Peso líquido</th></tr></thead><tbody>${tripRows}</tbody></table></div></div>
+  <div class="card"><div class="card-head"><h3>Últimos lançamentos</h3><button class="secondary small" data-nav="trips">Ver todos</button></div><div class="table-wrap"><table><thead><tr><th>Lançamento</th><th>Data</th><th>Fazenda</th><th>Quadra</th><th>Bins</th><th>Situação</th></tr></thead><tbody>${recent.length?recent.map(t=>`<tr><td><b>${esc(t.code)}</b></td><td>${dateOnly(t.arrivalDateTime)}</td><td>${esc(farmName(t))}</td><td>${esc(plotName(t))}</td><td>${t.bins.filter(b=>b.weighed).length}/${t.expectedBins||t.bins.length}</td><td>${statusBadge(t)}</td></tr>`).join(''):'<tr><td colspan="6" class="empty">Nenhum lançamento cadastrado.</td></tr>'}</tbody></table></div></div></div>`;
+}
+function discardPlotOpts(farmId){
+  return `<option value="">${farmId?'Selecione o talhão':'Escolha a fazenda primeiro'}</option>`+state.plots.filter(p=>p.farmId===farmId).map(p=>`<option value="${esc(p.id)}">Talhão ${esc(p.name)}</option>`).join('');
+}
+function renderDiscard(){
+  const list=(state.discards||[]).slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
+  const total=sum(list,d=>d.kg);
+  const farmOpts=`<option value="">Selecione a fazenda</option>`+state.farms.map(f=>`<option value="${esc(f.id)}" ${f.id===discardFarmId?'selected':''}>${esc(f.name)}</option>`).join('');
+  const rows=list.length?list.map(d=>`<tr><td data-label="Data">${dDate(d.date)}</td><td data-label="Fazenda">${esc(discFarm(d))}</td><td data-label="Talhão">Talhão ${esc(discPlot(d))}</td><td class="num disc-kg" data-label="Quantidade"><b>${money(d.kg)} kg</b></td><td class="num row-actions"><button class="danger small" data-action="delete-discard" data-id="${esc(d.id)}">Excluir</button></td></tr>`).join(''):'<tr><td colspan="5" class="empty">Nenhum descarte lançado.</td></tr>';
+  return `<div class="launch-page discard-page"><div class="page-back"><button data-nav="dashboard">← Voltar ao painel</button></div><div class="page-head"><div><h2>Descarte</h2><p>Frutos descartados. Esses quilos são contabilizados fora dos totais de recepção.</p></div></div>
+  <div class="kpis three"><div class="kpi disc"><div class="label">Total descartado</div><strong>${money(total)} kg</strong><small>Fora dos totais de recepção</small></div><div class="kpi"><div class="label">Lançamentos</div><strong>${list.length}</strong><small>Registros de descarte</small></div><div class="kpi"><div class="label">Último lançamento</div><strong>${list.length?dDate(list[0].date):'—'}</strong><small>${list.length?esc(discFarm(list[0])):'Nenhum ainda'}</small></div></div>
+  <div class="dash-grid narrow">
+    <div class="card disc-top"><h3>Novo descarte</h3><form data-form="discard"><div class="grid one"><div class="field"><label>Fazenda *</label><select name="farmId" required>${farmOpts}</select></div><div class="field"><label>Talhão *</label><select name="plotId" required>${discardPlotOpts(discardFarmId)}</select></div><div class="field"><label>Quantidade (kg) *</label><input type="number" name="kg" min="0.1" step="0.1" inputmode="decimal" required placeholder="Ex.: 120"></div><div class="field"><label>Data</label><input type="date" name="date" value="${nowLocal().slice(0,10)}"></div></div><div class="actions"><button type="submit">Registrar descarte</button></div></form></div>
+    <div class="card"><div class="card-head"><h3>Descartes lançados</h3><span class="badge warn">${list.length} registro(s)</span></div><div class="table-wrap"><table class="discard-table"><thead><tr><th>Data</th><th>Fazenda</th><th>Talhão</th><th class="num">Quantidade</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></div>
+  </div></div>`;
+}
+function saveDiscard(form){
+  const f=form.elements,kg=Number(String(f.kg.value).replace(',','.'));
+  if(!f.farmId.value||!f.plotId.value)return toast('Selecione a fazenda e o talhão.');
+  if(!Number.isFinite(kg)||kg<=0)return toast('Informe a quantidade em kg.');
+  const plot=state.plots.find(p=>p.id===f.plotId.value);
+  if(!plot||plot.farmId!==f.farmId.value)return toast('O talhão não pertence à fazenda selecionada.');
+  if(!Array.isArray(state.discards))state.discards=[];
+  state.discards.push({id:makeId(),date:f.date.value||nowLocal().slice(0,10),farmId:f.farmId.value,plotId:f.plotId.value,kg:Math.round(kg*10)/10,createdAt:new Date().toISOString()});
+  if(!saveState())return;
+  toast('Descarte registrado.');render();
+}
+
+function farmName(t){return state.farms.find(f=>f.id===t.farmId)?.name||t.farmName||'—';}
+function plotName(t){return state.plots.find(p=>p.id===t.plotId)?.name||t.plotName||'—';}
+function statusBadge(t){return t.status==='done'?'<span class="badge done">Concluída</span>':'<span class="badge warn">Em andamento</span>';}
+function binNumberText(b){return String(b?.number??'').trim();}
+function normalizeBinNumber(value){return String(value??'').trim().replace(/^0+(?=\d)/,'');}
+function getSelectedTrip(){return getTrip(activeTripId);}
+function renderNew(){
+  const t=getSelectedTrip();
+  if(!t||(t.status!=='open'&&!editingCompletedTrip)){
+    return `<div class="launch-page"><div class="page-back"><button data-nav="dashboard">← Voltar ao painel</button></div><div class="card"><div class="empty">Não há uma recepção em andamento. Inicie uma nova recepção pelo painel ou abra um lançamento existente.</div><div class="actions"><button data-nav="dashboard">Ir para o painel</button><button class="secondary" data-nav="trips">Ver lançamentos</button></div></div></div>`;
+  }
+  const s=t.step||1;
+  const stepper=`<div class="stepper">${[['Chegada do trator','Registro da chegada'],['Identificação','Dados da viagem'],['Conferência','Romaneios de cada bin'],['Pesagem','Peso individual dos bins']].map((x,i)=>`<button class="step ${s===i+1?'active':s>i+1?'passed':''}" data-action="goto-step" data-step="${i+1}" ${i+1>s?'disabled':''}><b><span class="step-num">${s>i+1?'✓':i+1}</span>${x[0]}</b>${x[1]}</button>`).join('')}</div>`;
+  let body='';
+  if(s===1) body=renderStepArrival(t);
+  if(s===2) body=renderStepIdentification(t);
+  if(s===3) body=renderStepRomaneios(t);
+  if(s===4) body=renderStepWeighing(t);
+  return `<div class="launch-page"><div class="page-back"><button data-nav="dashboard">← Voltar ao painel</button></div><div class="page-head"><div><div class="back-row"><span class="badge warn">Em andamento</span><span class="muted">${esc(t.code)}</span></div><h2>Recepção da viagem ${esc(t.code)}</h2><p>Os quatro processos ficam vinculados neste mesmo lançamento.</p></div><div class="page-actions"><button class="secondary" data-nav="trips">Ver lançamentos</button>${editingCompletedTrip?`<button class="danger" data-action="cancel-trip-edit">Cancelar edição</button>`:`<button class="danger" data-action="cancel-draft" data-id="${t.id}">Excluir rascunho</button>`}</div></div>
+  ${stepper}<div class="card">${body}</div><p class="footer-note">Salvamento automático neste navegador após cada etapa e cada bin pesado. Os dados ainda não são enviados para a internet.</p></div>`;
+}
+function renderStepArrival(t){return `<div class="card-head"><h3><span class="badge">PROCESSO 1</span> Chegada do trator</h3><span class="badge gray">${esc(t.code)}</span></div><div class="notice">O horário é preenchido automaticamente quando a viagem é iniciada. Confira e ajuste somente se necessário.</div><form data-form="arrival"><div class="grid two"><div class="field"><label>Data e horário da chegada</label><input name="arrivalDateTime" type="datetime-local" required value="${esc(t.arrivalDateTime)}"></div><div class="field"><label>Variedade</label><input value="HASS" readonly></div></div><div class="actions"><button type="submit">Confirmar chegada e continuar →</button></div></form>`;}
+function renderStepIdentification(t){
+  const opt=(items,selected,placeholder)=>`<option value="">${placeholder}</option>`+items.map(x=>`<option value="${esc(x.id)}" ${x.id===selected?'selected':''}>${esc(x.name||x.number)}</option>`).join('');
+  const farmOpts=opt(state.farms,t.farmId,'Selecione a fazenda');
+  const plotOpts=`<option value="">Selecione a quadra</option>`+state.plots.filter(p=>!t.farmId||p.farmId===t.farmId).map(p=>`<option value="${esc(p.id)}" ${p.id===t.plotId?'selected':''}>Quadra ${esc(p.name)}${Number.isFinite(Number(p.area))?' · '+esc(areaFormat(p.area))+' ha':''}</option>`).join('');
+  return `<div class="card-head"><h3><span class="badge">PROCESSO 2</span> Identificação da viagem</h3><span class="muted">${esc(t.code)}</span></div><form data-form="identification"><div class="grid"><div class="field"><label>Fazenda *</label><select name="farmId" required>${farmOpts}</select></div><div class="field"><label>Trator *</label><select name="tractorId" required>${opt(state.tractors,t.tractorId,'Selecione o trator')}</select></div><div class="field"><label>Tratorista *</label><select name="driverId" required>${opt(state.people,t.driverId,'Selecione o colaborador')}</select></div><div class="field"><label>Quadra de origem *</label><select name="plotId" required>${plotOpts}</select></div><div class="field"><label>Responsável pela turma de colheita *</label><select name="crewLeadId" required>${opt(state.people,t.crewLeadId,'Selecione o colaborador')}</select></div><div class="field"><label>Quantidade de bins *</label><input type="number" name="expectedBins" min="1" max="500" required value="${t.expectedBins||''}" placeholder="Ex.: 20" ${t.bins.length?'readonly':''}><div class="hint">${t.bins.length?'Quantidade travada porque a conferência já foi iniciada.':'Informe quantos bins chegaram. Na próxima etapa, você digitará o número de identificação de cada um.'}</div></div><div class="field"><label>Variedade</label><input value="HASS" readonly></div><div class="field"><label>Data e horário da chegada</label><input value="${esc(dateTime(t.arrivalDateTime))}" readonly></div></div>
+  ${(!state.tractors.length||!state.people.length||!state.plots.length)?`<div class="notice warn">Para selecionar os dados da viagem, complete os cadastros de ${!state.tractors.length?'tratores':''}${!state.tractors.length&&!state.people.length?', ':''}${!state.people.length?'colaboradores':''}${(!state.tractors.length||!state.people.length)&&!state.plots.length?', ':''}${!state.plots.length?'quadras':''}. <button type="button" class="secondary small" data-nav="catalogs">Abrir cadastros</button></div>`:''}
+  <div class="actions"><button type="submit">Salvar identificação e continuar →</button><button type="button" class="secondary" data-action="goto-step" data-step="1">← Voltar</button></div></form>`;
+}
+function renderStepRomaneios(t){
+  return `<div class="card-head"><h3><span class="badge">PROCESSO 3</span> Identificação dos bins e romaneios</h3><span class="badge">${t.bins.length} bins previstos</span></div><div class="notice">Digite o número que está identificado fisicamente em cada bin e informe o horário de colheita do romaneio. Cada número deve ser único nesta recepção.</div>
+  <div class="table-wrap"><table class="romaneio-table"><thead><tr><th>Nº de identificação do bin</th><th>Horário de colheita (romaneio)</th><th>Conferência</th></tr></thead><tbody>${t.bins.map((b,i)=>`<tr><td data-label="Nº do bin"><input class="bin-id-input" type="text" inputmode="numeric" pattern="[0-9]+" maxlength="20" required placeholder="Ex.: 125" aria-label="Número de identificação do bin ${i+1}" data-bin-number="${i}" value="${esc(binNumberText(b))}"></td><td data-label="Horário de colheita"><input class="harvest-input" style="min-width:210px;padding:8px;border:1px solid var(--line);border-radius:8px" type="datetime-local" data-harvest="${i}" value="${esc(b.harvestTime||'')}"></td><td data-label="Conferência">${binNumberText(b)&&b.harvestTime?'<span class="badge done">Informado</span>':'<span class="badge warn">Pendente</span>'}</td></tr>`).join('')}</tbody></table></div>
+  <div class="actions"><button data-action="confirm-romaneios">Confirmar identificação e avançar →</button><button class="secondary" data-action="goto-step" data-step="2">← Voltar</button></div>`;
+}
+function renderStepWeighing(t){
+  const totals=tripTotals(t),pct=t.bins.length?Math.round(totals.weighed/t.bins.length*100):0;
+  const cards=t.bins.map((b,i)=>`<div class="bin-card"><div class="bin-card-head"><strong>Bin ${esc(binNumberText(b)||'Não informado')}</strong>${b.weighed?'<span class="badge done">Pesado</span>':'<span class="badge warn">Aguardando pesagem</span>'}</div><div class="grid"><div class="field"><label>Horário de colheita</label><input value="${esc(dateTime(b.harvestTime))}" readonly></div><div class="field"><label>Chegada no packing (automática)</label><input value="${esc(dateTime(b.arrivalTime||t.arrivalDateTime))}" readonly></div></div><form data-form="weight" data-bin="${i}"><div class="grid" style="margin-top:10px"><div class="field"><label>Peso bruto (kg)</label><input name="gross" type="number" inputmode="decimal" min="0" step="0.01" required value="${b.weighed?esc(b.gross):''}" placeholder="0,00"></div><div class="field"><label>Tara (kg)</label><input name="tare" type="number" inputmode="decimal" min="0" step="0.01" required value="${b.weighed?esc(b.tare):''}" placeholder="0,00"></div></div><div class="detail-top" style="padding:9px 0"><span class="muted" style="font-size:.8rem">Peso líquido calculado: <b class="net-preview">${b.weighed?money(b.net,2)+' kg':'—'}</b></span><button class="small" type="submit">${b.weighed?'Atualizar pesagem':'Salvar pesagem'}</button></div></form>${b.weighed?`<div class="hint">Tempo colheita → chegada: ${fmtMinutes(b.minutes)}</div>`:''}</div>`).join('');
+  return `<div class="card-head"><h3><span class="badge">PROCESSO 4</span> Pesagem individual dos bins</h3><span class="badge">${totals.weighed}/${t.bins.length} pesados</span></div><div class="progress"><span style="width:${pct}%"></span></div><p class="muted" style="font-size:.82rem">${pct}% concluído · Cada pesagem fica salva assim que você clicar em salvar.</p><div class="bin-grid">${cards}</div>
+  <div class="card" style="margin:18px 0 0;background:#f5f7fa;box-shadow:none"><h3>Consolidação do recebimento</h3><div class="summary-grid"><div class="summary-box"><small>Quantidade de bins pesados</small><strong>${totals.weighed}</strong></div><div class="summary-box"><small>Peso bruto total</small><strong>${money(totals.gross)} kg</strong></div><div class="summary-box"><small>Tara total</small><strong>${money(totals.tare)} kg</strong></div><div class="summary-box"><small>Peso líquido total</small><strong>${money(totals.net)} kg</strong></div><div class="summary-box"><small>Peso médio por bin</small><strong>${money(totals.avg)} kg</strong></div><div class="summary-box"><small>Tempo médio colheita → chegada</small><strong>${fmtMinutes(totals.avgMin)}</strong></div></div>
+  ${totals.weighed===t.bins.length?`<form data-form="finish" style="margin-top:16px"><div class="grid two"><div class="field"><label>Responsável pela recepção *</label><select name="receiverId" required><option value="">Selecione o responsável</option>${state.people.map(p=>`<option value="${esc(p.id)}" ${p.id===t.receiverId?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div><div class="field"><label>Conferência final</label><input value="Todos os ${t.bins.length} bins foram pesados" readonly></div></div><div class="actions"><button type="submit">✓ Finalizar e concluir viagem</button><button type="button" class="secondary" data-action="goto-step" data-step="3">← Voltar à conferência</button></div></form>${!state.people.length?'<div class="notice warn">Cadastre o responsável em Cadastros → Colaboradores para concluir a viagem.</div>':''}`:`<div class="notice warn">Ainda faltam ${t.bins.length-totals.weighed} bin(s). Preencha todas as pesagens para liberar a finalização.</div><div class="actions"><button class="secondary" data-action="goto-step" data-step="3">← Voltar à conferência</button></div>`}</div>`;
+}
+function renderTrips(){
+ const list=state.trips.slice().sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+ return `<div class="launch-page"><div class="page-back"><button data-nav="dashboard">← Voltar ao painel</button></div><div class="page-head"><div><h2>Lançamentos</h2><p>Todos os lançamentos, separados por viagem</p></div><div class="page-actions"><button data-action="new-trip">＋ Novo lançamento</button></div></div><div class="card"><div class="card-head"><h3>Histórico de recepções</h3><input id="tripSearch" class="search" placeholder="Buscar código, fazenda ou tratorista..."></div><div class="table-wrap"><table class="trips-table"><thead><tr><th>Lançamento</th><th>Chegada</th><th>Fazenda</th><th>Quadra</th><th>Tratorista</th><th class="num">Bins pesados</th><th class="num">Peso líquido</th><th>Situação</th><th>Ações</th></tr></thead><tbody id="tripRows">${list.length?list.map(tripRow).join(''):'<tr><td colspan="9" class="empty">Nenhum lançamento realizado.</td></tr>'}</tbody></table></div></div></div>`;
+}
+function tripRow(t){const tot=tripTotals(t);return `<tr data-search="${esc([t.code,farmName(t),plotName(t),personName(t.driverId,t.driverName)].join(' ').toLowerCase())}"><td data-label="Lançamento"><b class="trip-code">${esc(t.code)}</b></td><td data-label="Chegada">${dateTime(t.arrivalDateTime)}</td><td data-label="Fazenda">${esc(farmName(t))}</td><td data-label="Quadra">${esc(plotName(t))}</td><td data-label="Tratorista">${esc(personName(t.driverId,t.driverName))}</td><td class="num" data-label="Bins pesados">${(()=>{const exp=t.expectedBins||t.bins.length||0,pc=exp?Math.min(100,Math.round(tot.weighed/exp*100)):0;return `<span class="bin-meter ${exp&&tot.weighed>=exp?'full':''}"><span class="progress"><span style="width:${pc}%"></span></span>${tot.weighed}/${exp}</span>`})()}</td><td class="num" data-label="Peso líquido">${money(tot.net)} kg</td><td data-label="Situação">${statusBadge(t)}</td><td class="row-actions"><details class="row-action-menu"><summary aria-label="Mais ações" title="Mais ações"><span></span><span></span><span></span></summary><div class="row-action-popover">${t.status==='open'?`<button type="button" data-action="continue-trip" data-id="${esc(t.id)}">Continuar</button>`:`<button type="button" data-action="view-trip" data-id="${esc(t.id)}">Detalhes</button><button type="button" data-action="edit-trip" data-id="${esc(t.id)}">Editar</button>`}<button type="button" class="delete-option" data-action="delete-trip" data-id="${esc(t.id)}">Excluir</button></div></details></td></tr>`;}
+function personName(id,fallback=''){return state.people.find(p=>p.id===id)?.name||fallback||'—';}
+function renderDetail(){const t=getTrip(selectedTripId);if(!t)return '<div class="page-back"><button data-nav="dashboard">← Voltar ao painel</button></div><div class="card">Lançamento não encontrado.</div>';const tot=tripTotals(t);return `<div class="page-back"><button data-nav="dashboard">← Voltar ao painel</button></div><div class="page-head"><div><div class="back-row"><button class="secondary small" data-nav="trips">← Voltar aos lançamentos</button>${statusBadge(t)}</div><h2>${esc(t.code)} · Detalhes da viagem</h2><p>Registro completo dos quatro processos e da consolidação.</p></div><div class="page-actions"><button class="secondary" data-action="print">Imprimir</button>${t.status==='open'?`<button data-action="continue-trip" data-id="${t.id}">Retomar lançamento</button>`:''}</div></div>
+ <div class="card"><h3>Identificação da viagem</h3><div class="detail-grid">${detailItem('Data e horário',dateTime(t.arrivalDateTime))}${detailItem('Fazenda',farmName(t))}${detailItem('Trator',tractorName(t))}${detailItem('Tratorista',personName(t.driverId,t.driverName))}${detailItem('Quadra',plotName(t))}${detailItem('Responsável pela turma',personName(t.crewLeadId,t.crewLeadName))}${detailItem('Variedade','HASS')}${detailItem('Bins previstos',t.expectedBins||t.bins.length)}${detailItem('Responsável pela recepção',personName(t.receiverId,t.receiverName))}</div></div>
+ <div class="card"><h3>Consolidação do recebimento</h3><div class="summary-grid">${detailSummary('Bins pesados',tot.weighed)}${detailSummary('Peso bruto total',money(tot.gross)+' kg')}${detailSummary('Tara total',money(tot.tare)+' kg')}${detailSummary('Peso líquido total',money(tot.net)+' kg')}${detailSummary('Peso médio por bin',money(tot.avg)+' kg')}${detailSummary('Tempo médio',fmtMinutes(tot.avgMin))}</div></div>
+ <div class="card"><h3>Registro individual dos bins</h3><div class="table-wrap"><table><thead><tr><th>Bin</th><th>Colheita (romaneio)</th><th>Chegada no packing</th><th>Bruto</th><th>Tara</th><th>Líquido</th><th>Tempo</th><th>Status</th></tr></thead><tbody>${t.bins.map(b=>`<tr><td><b>Bin ${esc(binNumberText(b)||'Não informado')}</b></td><td>${dateTime(b.harvestTime)}</td><td>${dateTime(b.arrivalTime||t.arrivalDateTime)}</td><td>${b.weighed?money(b.gross,2)+' kg':'—'}</td><td>${b.weighed?money(b.tare,2)+' kg':'—'}</td><td><b>${b.weighed?money(b.net,2)+' kg':'—'}</b></td><td>${b.weighed?fmtMinutes(b.minutes):'—'}</td><td>${b.weighed?'<span class="badge done">Pesado</span>':'<span class="badge warn">Pendente</span>'}</td></tr>`).join('')}</tbody></table></div></div>`;}
+function detailItem(label,value){return `<div class="detail-item"><small>${esc(label)}</small><b>${esc(value??'—')}</b></div>`;}
+function detailSummary(label,value){return `<div class="summary-box"><small>${esc(label)}</small><strong>${esc(value)}</strong></div>`;}
+function tractorName(t){return state.tractors.find(x=>x.id===t.tractorId)?.name||t.tractorName||'—';}
+function renderCatalogs(){
+ const tabs=[['farms','Fazendas'],['tractors','Tratores'],['people','Colaboradores'],['plots','Talhões']];
+ return `<div class="page-back"><button data-nav="dashboard">← Voltar ao painel</button></div><div class="page-head"><div><h2>Cadastros</h2><p>Cadastre as informações utilizadas nos lançamentos.</p></div></div><div class="catalog-tabs">${tabs.map(([k,label])=>`<button class="${catalogType===k?'active':''}" data-action="catalog-tab" data-type="${k}">${label}</button>`).join('')}</div><div class="catalog-layout"><div class="card catalog-form">${renderCatalogForm()}</div><div class="card catalog-list"><div class="card-head"><h3>${tabs.find(x=>x[0]===catalogType)[1]} cadastrados</h3><span class="badge">${state[catalogType].length} registro(s)</span></div>${renderCatalogList()}</div></div>`;
+}
+function renderCatalogForm(){const item=editingCatalogId?state[catalogType].find(x=>x.id===editingCatalogId):null;const title=item?'Editar cadastro':'Novo cadastro';let fields='';
+ if(catalogType==='farms')fields=`<div class="field"><label>Nome da fazenda *</label><input name="name" required value="${esc(item?.name||'')}" placeholder="Ex.: Santa Cecília"></div>`;
+ if(catalogType==='tractors')fields=`<div class="field"><label>Número / identificação do trator *</label><input name="name" required value="${esc(item?.name||'')}" placeholder="Ex.: Trator 12"></div>`;
+ if(catalogType==='people')fields=`<div class="field"><label>Nome do colaborador *</label><input name="name" required value="${esc(item?.name||'')}" placeholder="Nome completo"></div>`;
+ if(catalogType==='plots')fields=`<div class="field"><label>Fazenda *</label><select name="farmId" required><option value="">Selecione a fazenda</option>${state.farms.map(f=>`<option value="${esc(f.id)}" ${item?.farmId===f.id?'selected':''}>${esc(f.name)}</option>`).join('')}</select></div><div class="field" style="margin-top:12px"><label>Número do talhão *</label><input name="name" required value="${esc(item?.name||'')}" placeholder="Ex.: 11"></div><div class="field" style="margin-top:12px"><label>Área (hectares) *</label><input name="area" type="number" min="0.0001" step="0.0001" required value="${item?.area??''}" placeholder="Ex.: 10,5"></div>`;
+ return `<div class="card-head"><h3>${title}</h3>${item?'<button class="ghost small" data-action="cancel-edit">Cancelar</button>':''}</div><form data-form="catalog" data-type="${catalogType}" data-id="${item?.id||''}">${fields}<div class="actions"><button type="submit">${item?'Salvar alterações':'Adicionar cadastro'}</button></div></form>${catalogType==='farms'?'<p class="hint">Cadastro de fazendas</p>':catalogType==='plots'?'<p class="hint">Cadastro de Talhões é possivel editar</p>':''}`;
+}
+function areaFormat(n){return Number(n||0).toLocaleString('pt-BR',{minimumFractionDigits:0,maximumFractionDigits:4});}
+function renderCatalogList(){const arr=state[catalogType];if(!arr.length)return '<div class="empty">Nenhum cadastro nesta categoria.</div>';if(catalogType==='plots'){const sorted=[...arr].sort((a,b)=>(state.farms.findIndex(f=>f.id===a.farmId)-state.farms.findIndex(f=>f.id===b.farmId))||String(a.name).localeCompare(String(b.name),'pt-BR',{numeric:true}));return `<div class="table-wrap"><table style="min-width:520px"><thead><tr><th>Quadra</th><th>Fazenda</th><th>Área (ha)</th><th>Ações</th></tr></thead><tbody>${sorted.map(x=>`<tr><td><b>${esc(x.name)}</b></td><td>${esc(state.farms.find(f=>f.id===x.farmId)?.name||'—')}</td><td>${x.area==null?'—':areaFormat(x.area)}</td><td><div style="display:flex;gap:5px"><button class="small secondary" data-action="edit-catalog" data-id="${x.id}">Editar</button><button class="small danger" data-action="delete-catalog" data-id="${x.id}">Excluir</button></div></td></tr>`).join('')}</tbody></table></div>`;}return `<div class="table-wrap"><table style="min-width:380px"><thead><tr><th>${catalogType==='tractors'?'Número / modelo':'Descrição'}</th><th>Ações</th></tr></thead><tbody>${arr.map(x=>`<tr><td><b>${esc(x.name)}</b></td><td><div style="display:flex;gap:5px"><button class="small secondary" data-action="edit-catalog" data-id="${x.id}">Editar</button><button class="small danger" data-action="delete-catalog" data-id="${x.id}">Excluir</button></div></td></tr>`).join('')}</tbody></table></div>`;}
+function renderBackup(){return `<div class="page-back"><button data-nav="dashboard">← Voltar ao painel</button></div><div class="page-head"><div><h2>Backup de dados</h2><p>Os dados são armazenados no banco de dados online e compartilhados entre os dispositivos autorizados.</p></div></div><div class="card" style="max-width:800px"><h3>Armazenamento atual</h3><div class="notice success">Conectado ao banco PostgreSQL na nuvem (Neon).</div><p class="muted">Os dados são enviados ao servidor. Este navegador não utiliza armazenamento local para persistir os registros do sistema.</p><div class="actions"><button data-action="export-backup">⬇ Exportar backup (.json)</button><button class="secondary" data-action="import-prompt">⬆ Importar backup</button><input type="file" id="importFile" accept="application/json,.json" class="hide"></div></div><div class="card" style="max-width:800px"><h3>Resumo dos dados locais</h3><div class="summary-grid">${detailSummary('Fazendas',state.farms.length)}${detailSummary('Tratores',state.tractors.length)}${detailSummary('Colaboradores',state.people.length)}${detailSummary('Quadras',state.plots.length)}${detailSummary('Lançamentos',state.trips.length)}${detailSummary('Bins registrados',allBins().length)}</div></div>`;}
+function saveFormArrival(form){const t=getSelectedTrip();if(!t)return;const val=form.elements.arrivalDateTime.value;if(!val)return toast('Informe a data e o horário da chegada.');t.arrivalDateTime=val;t.bins.forEach(b=>{if(!b.weighed)b.arrivalTime=val;});t.step=2;updateTrip(t);toast('Chegada registrada.');render();}
+function saveFormIdentification(form){const t=getSelectedTrip();if(!t)return;const f=new FormData(form);const farmId=f.get('farmId'),tractorId=f.get('tractorId'),driverId=f.get('driverId'),plotId=f.get('plotId'),crewLeadId=f.get('crewLeadId'),qty=Number(f.get('expectedBins'));
+ if(!state.farms.some(x=>x.id===farmId)||!state.tractors.some(x=>x.id===tractorId)||!state.people.some(x=>x.id===driverId)||!state.people.some(x=>x.id===crewLeadId)||!state.plots.some(x=>x.id===plotId))return toast('Complete os cadastros e selecione todos os campos.');
+ const plot=state.plots.find(x=>x.id===plotId);if(plot.farmId!==farmId)return toast('O talhão selecionado não pertence à fazenda escolhida.');
+ if(!qty||qty<1||qty>500)return toast('Informe uma quantidade de bins entre 1 e 500.');
+ if(t.bins.length&&qty!==t.expectedBins)return toast('A quantidade não pode ser alterada depois de iniciar a conferência dos bins.');
+ t.farmId=farmId;t.tractorId=tractorId;t.driverId=driverId;t.plotId=plotId;t.crewLeadId=crewLeadId;t.expectedBins=qty;
+ if(!t.bins.length)t.bins=Array.from({length:qty},()=>({number:'',harvestTime:'',arrivalTime:t.arrivalDateTime,romaneioOk:false,weighed:false,gross:null,tare:null,net:null,minutes:null}));
+ t.step=3;updateTrip(t);toast('Identificação salva. Bins preparados para conferência.');render();}
+function confirmRomaneios(){
+ const t=getSelectedTrip();if(!t)return;
+ const numberInputs=[...document.querySelectorAll('[data-bin-number]')];
+ const harvestInputs=[...document.querySelectorAll('[data-harvest]')];
+ numberInputs.forEach(el=>{const i=Number(el.dataset.binNumber);if(t.bins[i])t.bins[i].number=String(el.value||'').trim();});
+ harvestInputs.forEach(el=>{const i=Number(el.dataset.harvest);if(t.bins[i])t.bins[i].harvestTime=el.value;});
+ const invalid=t.bins.filter(b=>!/^\d+$/.test(binNumberText(b)));
+ if(invalid.length){saveState();render();toast('Informe um número válido para cada bin (somente números).');return;}
+ const seen=new Set(),duplicates=[];
+ t.bins.forEach(b=>{const key=normalizeBinNumber(b.number);if(seen.has(key))duplicates.push(binNumberText(b));seen.add(key);});
+ if(duplicates.length){saveState();toast(`Número de bin repetido nesta recepção: ${duplicates.join(', ')}.`);return;}
+ const missing=t.bins.filter(b=>!b.harvestTime);
+ if(missing.length){updateTrip(t);render();toast(`Faltam ${missing.length} horário(s) de colheita.`);return;}
+ t.bins.forEach(b=>{b.romaneioOk=true;b.arrivalTime=t.arrivalDateTime;});
+ t.step=4;updateTrip(t);toast('Identificação e romaneios conferidos. Pode iniciar a pesagem.');render();
+}
+function saveWeight(form){const t=getSelectedTrip();if(!t)return;const i=Number(form.dataset.bin),b=t.bins[i];if(!b)return;const gross=Number(form.elements.gross.value),tare=Number(form.elements.tare.value);if(!Number.isFinite(gross)||!Number.isFinite(tare)||form.elements.gross.value===''||form.elements.tare.value==='')return toast('Informe peso bruto e tara.');if(gross<0||tare<0)return toast('Os pesos não podem ser negativos.');if(tare>gross)return toast('A tara não pode ser maior que o peso bruto.');const mins=minutesBetween(b.harvestTime,t.arrivalDateTime);if(mins==null||mins<0)return toast('Confira os horários de colheita e chegada.');b.gross=gross;b.tare=tare;b.net=Number((gross-tare).toFixed(2));b.minutes=mins;b.arrivalTime=t.arrivalDateTime;b.weighed=true;b.weighedAt=new Date().toISOString();updateTrip(t);toast(`Pesagem do Bin ${binNumberText(b)} salva.`);render();}
+function finishTrip(form){const t=getSelectedTrip();if(!t)return;const receiverId=form.elements.receiverId.value;if(!receiverId||!state.people.some(p=>p.id===receiverId))return toast('Selecione o responsável pela recepção.');if(t.bins.some(b=>!b.weighed))return toast('Ainda existem bins sem pesagem.');t.receiverId=receiverId;t.status='done';editingCompletedTrip=false;t.step=4;t.completedAt=new Date().toISOString();updateTrip(t);activeTripId=null;selectedTripId=t.id;page='detail';toast('Viagem concluída e consolidada.');render();}
+function saveCatalog(form){const f=new FormData(form);const type=form.dataset.type;const id=form.dataset.id;const name=String(f.get('name')||'').trim();if(!name)return toast('Informe a descrição do cadastro.');let obj={id:id||makeId(),name};if(type==='plots'){obj.farmId=String(f.get('farmId')||'');const rawArea=String(f.get('area')||'').trim().replace(',','.');obj.area=Number(rawArea);if(!state.farms.some(x=>x.id===obj.farmId))return toast('Selecione uma fazenda válida.');if(!rawArea||!Number.isFinite(obj.area)||obj.area<=0)return toast('Informe uma área válida em hectares.');}
+ const list=state[type];const duplicate=list.some(x=>x.id!==id&&x.name.toLowerCase()===name.toLowerCase()&&(type!=='plots'||x.farmId===obj.farmId));if(duplicate)return toast('Já existe um cadastro com esse nome.');if(id){const idx=list.findIndex(x=>x.id===id);if(idx>=0)list[idx]=obj;}else list.push(obj);saveState();editingCatalogId=null;toast('Cadastro salvo.');render();}
+function canDeleteCatalog(type,id){if(type==='farms'&&(state.plots.some(x=>x.farmId===id)||state.trips.some(x=>x.farmId===id)||(state.discards||[]).some(x=>x.farmId===id)))return 'Esta fazenda está vinculada a quadras ou lançamentos e não pode ser excluída.';if(type==='tractors'&&state.trips.some(x=>x.tractorId===id))return 'Este trator está vinculado a lançamentos e não pode ser excluído.';if(type==='people'&&state.trips.some(x=>[x.driverId,x.crewLeadId,x.receiverId].includes(id)))return 'Este colaborador está vinculado a lançamentos e não pode ser excluído.';if(type==='plots'&&(state.trips.some(x=>x.plotId===id)||(state.discards||[]).some(x=>x.plotId===id)))return 'Esta quadra está vinculada a lançamentos e não pode ser excluída.';return '';}
+function deleteCatalog(id){const message=canDeleteCatalog(catalogType,id);if(message)return toast(message);const x=state[catalogType].find(x=>x.id===id);if(!x)return;if(!confirm(`Excluir "${x.name}"?`))return;state[catalogType]=state[catalogType].filter(x=>x.id!==id);saveState();if(editingCatalogId===id)editingCatalogId=null;toast('Cadastro excluído.');render();}
+
+function xmlEscape(value){
+ return String(value??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
+}
+function xCell(value){
+ if(value===null||value===undefined||value==='')return '<Cell><Data ss:Type="String"></Data></Cell>';
+ if(typeof value==='number'&&Number.isFinite(value))return `<Cell><Data ss:Type="Number">${value}</Data></Cell>`;
+ return `<Cell><Data ss:Type="String">${xmlEscape(value)}</Data></Cell>`;
+}
+function xRow(values,header=false){
+ return `<Row>${values.map((v,i)=>header&&i===0?`<Cell ss:StyleID="Header"><Data ss:Type="String">${xmlEscape(v)}</Data></Cell>`:header?`<Cell ss:StyleID="Header"><Data ss:Type="String">${xmlEscape(v)}</Data></Cell>`:xCell(v)).join('')}</Row>`;
+}
+function xSheet(name,rows){
+ return `<Worksheet ss:Name="${xmlEscape(name)}"><Table>${rows.map((r,i)=>xRow(r,i===0)).join('')}</Table><WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel"><FreezePanes/><FrozenNoSplit/><SplitHorizontal>1</SplitHorizontal><TopRowBottomPane>1</TopRowBottomPane></WorksheetOptions></Worksheet>`;
+}
+function exportExcelReport(){
+ const trips=state.trips.slice().sort((a,b)=>new Date(b.createdAt||0)-new Date(a.createdAt||0));
+ const completed=trips.filter(t=>t.status==='done');
+ const doneBins=allBins(completed).filter(b=>b.weighed);
+ const net=sum(doneBins,b=>b.net),gross=sum(doneBins,b=>b.gross),tare=sum(doneBins,b=>b.tare);
+ const avg=doneBins.length?net/doneBins.length:0;
+ const times=doneBins.map(b=>Number(b.minutes)).filter(n=>Number.isFinite(n)&&n>=0);
+ const avgMin=times.length?Math.round(sum(times,n=>n)/times.length):'';
+ const discards=state.discards||[];
+ const discKg=sum(discards,d=>d.kg);
+
+ const panelRows=[
+  ['RELATÓRIO DO PAINEL','Valor'],
+  ['Data de geração',new Date().toLocaleString('pt-BR')],
+  ['Viagens concluídas',completed.length],
+  ['Viagens em andamento',trips.filter(t=>t.status==='open').length],
+  ['Bins recebidos (pesados)',doneBins.length],
+  ['Peso líquido recebido (kg)',net],
+  ['Peso bruto recebido (kg)',gross],
+  ['Tara total (kg)',tare],
+  ['Peso médio por bin (kg)',avg],
+  ['Tempo médio colheita até chegada (min)',avgMin],
+  ['Lançamentos de descarte',discards.length],
+  ['Peso descartado (kg)',discKg],
+  [],
+  ['VOLUME POR FAZENDA E QUADRA','Viagens','Bins pesados','Peso líquido (kg)']
+ ];
+ const farmPlotMap=new Map();
+ completed.forEach(t=>{
+  const key=farmName(t)+'||'+plotName(t);
+  const x=farmPlotMap.get(key)||{farm:farmName(t),plot:plotName(t),trips:0,bins:0,net:0};
+  const totals=tripTotals(t);x.trips++;x.bins+=totals.weighed;x.net+=totals.net;farmPlotMap.set(key,x);
+ });
+ [...farmPlotMap.values()].sort((a,b)=>b.net-a.net).forEach(x=>panelRows.push([x.farm,'Quadra '+x.plot,x.trips,x.bins,x.net]));
+ panelRows.push([],['VOLUME POR TRATORISTA','Viagens','Bins pesados','Peso líquido (kg)']);
+ groupBy(completed,t=>personName(t.driverId,t.driverName)||'Não informado').forEach(x=>panelRows.push([x.label,x.trips,x.bins,x.net]));
+ panelRows.push([],['RECEBIMENTO POR DIA','Peso líquido (kg)']);
+ const byDay=new Map();
+ completed.forEach(t=>{
+  const key=dayKey(t.completedAt||t.updatedAt||t.arrivalDateTime);
+  if(key)byDay.set(key,(byDay.get(key)||0)+tripTotals(t).net);
+ });
+ [...byDay.entries()].sort((a,b)=>a[0].localeCompare(b[0])).forEach(([day,kg])=>panelRows.push([dDate(day),kg]));
+ panelRows.push([],['DESCARTES POR FAZENDA E QUADRA','Data','Peso (kg)']);
+ discards.slice().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))).forEach(d=>panelRows.push([discFarm(d),'Quadra '+discPlot(d),dDate(d.date),Number(d.kg)||0]));
+
+ const tripRows=[['LANÇAMENTO','SITUAÇÃO','CHEGADA','FAZENDA','QUADRA','TRATOR','TRATORISTA','RESP. TURMA','RESP. RECEPÇÃO','VARIEDADE','BINS PREVISTOS','BINS PESADOS','PESO BRUTO (kg)','TARA (kg)','PESO LÍQUIDO (kg)','PESO MÉDIO/BIN (kg)','TEMPO MÉDIO (min)','CRIADO EM','CONCLUÍDO EM']];
+ trips.forEach(t=>{
+  const z=tripTotals(t);
+  tripRows.push([t.code,t.status==='done'?'Concluída':'Em andamento',dateTime(t.arrivalDateTime),farmName(t),plotName(t),tractorName(t),personName(t.driverId,t.driverName),personName(t.crewLeadId,t.crewLeadName),personName(t.receiverId,t.receiverName),t.variety||'HASS',Number(t.expectedBins)||t.bins.length,z.weighed,z.gross,z.tare,z.net,z.avg,z.avgMin??'',dateTime(t.createdAt),dateTime(t.completedAt)]);
+ });
+
+ const binRows=[['LANÇAMENTO','SITUAÇÃO DA VIAGEM','FAZENDA','QUADRA','TRATORISTA','BIN','HORÁRIO DA COLHEITA','CHEGADA NO PACKING','PESO BRUTO (kg)','TARA (kg)','PESO LÍQUIDO (kg)','TEMPO (min)','SITUAÇÃO DO BIN']];
+ trips.forEach(t=>(t.bins||[]).forEach((b,i)=>{
+  binRows.push([t.code,t.status==='done'?'Concluída':'Em andamento',farmName(t),plotName(t),personName(t.driverId,t.driverName),binNumberText(b)||'Não informado',dateTime(b.harvestTime),dateTime(b.arrivalTime||t.arrivalDateTime),b.weighed?Number(b.gross):'',b.weighed?Number(b.tare):'',b.weighed?Number(b.net):'',b.weighed?(b.minutes??''):'',b.weighed?'Pesado':'Pendente']);
+ }));
+
+ const discardRows=[['DATA','FAZENDA','QUADRA','PESO DESCARTADO (kg)']];
+ discards.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).forEach(d=>discardRows.push([dDate(d.date),discFarm(d),discPlot(d),Number(d.kg)||0]));
+
+ if(typeof XLSX==='undefined'){
+  toast('Não foi possível carregar o gerador do Excel. Verifique sua conexão com a internet e tente novamente.');
+  return;
+ }
+ const wb=XLSX.utils.book_new();
+ const sheets=[
+  ['Painel',panelRows],
+  ['Lançamentos',tripRows],
+  ['Bins',binRows],
+  ['Descartes',discardRows]
+ ];
+ sheets.forEach(([name,rows])=>{
+  const ws=XLSX.utils.aoa_to_sheet(rows);
+  const maxCols=Math.max(1,...rows.map(r=>r.length));
+  ws['!cols']=Array.from({length:maxCols},(_,i)=>{
+   const maxLen=Math.max(10,...rows.map(r=>String(r?.[i]??'').length));
+   return {wch:Math.min(maxLen+2,32)};
+  });
+  ws['!autofilter']={ref:ws['!ref']||'A1:A1'};
+  XLSX.utils.book_append_sheet(wb,ws,name);
+ });
+ const fileName=`relatorio-recepcao-bins-${new Date().toISOString().slice(0,10)}.xlsx`;
+ XLSX.writeFile(wb,fileName,{compression:true});
+ toast('Arquivo Excel (.xlsx) gerado com sucesso.');
+}
+
+function exportBackup(){const blob=new Blob([JSON.stringify({...state,exportedAt:new Date().toISOString()},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`backup-recepcao-bins-${new Date().toISOString().slice(0,10)}.json`;a.click();URL.revokeObjectURL(url);toast('Backup exportado.');}
+function importBackup(file){const reader=new FileReader();reader.onload=()=>{try{const parsed=JSON.parse(reader.result);if(!parsed||!Array.isArray(parsed.trips)||!Array.isArray(parsed.farms))throw new Error('Arquivo não reconhecido.');if(!confirm('A importação substituirá os dados locais atuais. Deseja continuar?'))return;state=normalizeState(parsed);saveState();activeTripId=null;selectedTripId=null;page='dashboard';toast('Backup importado com sucesso.');render();}catch(e){toast('Não foi possível importar: arquivo inválido.');}};reader.readAsText(file);}
+function showConfirm(message,onYes){$('modalRoot').innerHTML=`<div class="modal-backdrop"><div class="modal"><h3>Confirmar ação</h3><p>${esc(message)}</p><div class="actions"><button data-action="modal-yes">Confirmar</button><button class="secondary" data-action="modal-no">Cancelar</button></div></div></div>`;$('modalRoot').dataset.confirm='1';$('modalRoot')._yes=onYes;}
+function closeModal(){$('modalRoot').innerHTML='';$('modalRoot').dataset.confirm='';$('modalRoot')._yes=null;}
+function handleAction(btn){const a=btn.dataset.action,id=btn.dataset.id;
+ if(a==='toggle-menu'||a==='close-menu'){
+   const shell=$('appShell'),toggle=document.querySelector('.mobile-menu-toggle');
+   const isMobile=window.matchMedia('(max-width:760px)').matches;
+   if(isMobile){
+     const opening=a==='toggle-menu'&&!shell.classList.contains('menu-open');
+     shell.classList.toggle('menu-open',opening);
+     if(toggle){toggle.setAttribute('aria-expanded',String(opening));toggle.setAttribute('aria-label',opening?'Fechar menu':'Abrir menu');toggle.textContent=opening?'✕':'☰';}
+   }else if(a==='toggle-menu'){
+     const collapsed=!shell.classList.contains('sidebar-collapsed');
+     shell.classList.toggle('sidebar-collapsed',collapsed);
+     if(toggle){toggle.setAttribute('aria-expanded',String(!collapsed));toggle.setAttribute('aria-label',collapsed?'Expandir menu':'Recolher menu');toggle.textContent='☰';}
+   }
+   return;
+ }
+ if(a==='new-trip')return newTrip();
+ if(a==='delete-discard'){showConfirm('Excluir este lançamento de descarte?',()=>{state.discards=(state.discards||[]).filter(x=>x.id!==id);saveState();toast('Descarte excluído.');render();});return;}
+ if(a==='delete-trip'){const t=getTrip(id);if(!t)return;showConfirm(`Excluir definitivamente o lançamento ${t.code} e todos os ${t.bins?.length||0} bin(s) vinculados? Essa exclusão também retirará os pesos dos indicadores do painel. A numeração dos próximos lançamentos não será reutilizada.`,()=>{state.trips=state.trips.filter(x=>x.id!==id);if(activeTripId===id){activeTripId=null;editingCompletedTrip=false;}if(selectedTripId===id)selectedTripId=null;if(page==='detail'||page==='new')page='trips';if(!saveState())return;toast(`Lançamento ${t.code} excluído.`);render();});return;}
+ if(a==='continue-trip'){activeTripId=id;editingCompletedTrip=false;page='new';return render();}
+  if(a==='edit-trip'){const t=getTrip(id);if(!t||t.status!=='done')return;activeTripId=id;editingCompletedTrip=true;t.step=2;page='new';toast('Modo de edição: revise a identificação, os bins e as pesagens.');return render();}
+  if(a==='cancel-trip-edit'){editingCompletedTrip=false;activeTripId=null;page='trips';toast('Edição cancelada. Nenhuma alteração adicional foi aplicada.');return render();}
+ if(a==='view-trip'){selectedTripId=id;page='detail';return render();}
+ if(a==='goto-step'){const t=getSelectedTrip(),n=Number(btn.dataset.step);if(!t||n>t.step)return;if(n===3&&t.step>=3)t.bins.forEach(b=>b.romaneioOk=false);t.step=n;updateTrip(t);return render();}
+ if(a==='confirm-romaneios')return confirmRomaneios();
+ if(a==='cancel-draft'){const t=getTrip(id);if(!t)return;showConfirm(`Excluir o lançamento ${t.code} e todos os bins ainda não finalizados?`,()=>{state.trips=state.trips.filter(x=>x.id!==id);saveState();activeTripId=null;page='trips';toast('Rascunho excluído.');render();});return;}
+ if(a==='catalog-tab'){catalogType=btn.dataset.type;editingCatalogId=null;return render();}
+ if(a==='edit-catalog'){editingCatalogId=id;return render();}
+ if(a==='cancel-edit'){editingCatalogId=null;return render();}
+ if(a==='delete-catalog')return deleteCatalog(id);
+ if(a==='export-excel')return exportExcelReport();
+ if(a==='export-backup')return exportBackup();
+ if(a==='import-prompt')return $('importFile').click();
+ if(a==='print')return window.print();
+ if(a==='modal-no')return closeModal();
+ if(a==='modal-yes'){const cb=$('modalRoot')._yes;closeModal();if(cb)cb();return;}
+}
+document.addEventListener('click',e=>{
+ const nav=e.target.closest('[data-nav]');if(nav){
+   if(nav.dataset.nav==='catalogs')catalogType='farms';
+   if(window.matchMedia('(max-width:760px)').matches){
+     $('appShell').classList.remove('menu-open');
+     const toggle=document.querySelector('.mobile-menu-toggle');
+     if(toggle){toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-label','Abrir menu');toggle.textContent='☰';}
+   }
+   return setPage(nav.dataset.nav);
+ }
+ const summary=e.target.closest('.row-action-menu>summary');
+ if(summary){
+   e.preventDefault();
+   const menu=summary.parentElement;
+   const wasOpen=menu.open;
+   document.querySelectorAll('.row-action-menu[open]').forEach(other=>{if(other!==menu)other.open=false;});
+   menu.open=!wasOpen;
+   if(menu.open){
+     const pop=menu.querySelector('.row-action-popover');
+     const rect=summary.getBoundingClientRect(),margin=8;
+     const width=Math.max(pop.offsetWidth,140);
+     const height=pop.offsetHeight;
+     const left=Math.min(window.innerWidth-width-margin,Math.max(margin,rect.right-width));
+     let top=rect.bottom+6;
+     if(top+height>window.innerHeight-margin)top=Math.max(margin,rect.top-height-6);
+     pop.style.left=left+'px';
+     pop.style.top=top+'px';
+   }
+   return;
+ }
+ const action=e.target.closest('[data-action]');if(action){e.preventDefault();const menu=action.closest('.row-action-menu');if(menu)menu.open=false;return handleAction(action);}
+ document.querySelectorAll('.row-action-menu[open]').forEach(menu=>{if(!menu.contains(e.target))menu.open=false;});
+});
+function repositionOpenActionMenus(){
+ document.querySelectorAll('.row-action-menu[open]').forEach(menu=>{
+  const summary=menu.querySelector('summary'),pop=menu.querySelector('.row-action-popover');
+  if(!summary||!pop)return;
+  const rect=summary.getBoundingClientRect(),margin=8,width=Math.max(pop.offsetWidth,140),height=pop.offsetHeight;
+  const left=Math.min(window.innerWidth-width-margin,Math.max(margin,rect.right-width));
+  let top=rect.bottom+6;
+  if(top+height>window.innerHeight-margin)top=Math.max(margin,rect.top-height-6);
+  pop.style.left=left+'px';pop.style.top=top+'px';
+ });
+}
+window.addEventListener('resize',repositionOpenActionMenus);
+window.addEventListener('scroll',repositionOpenActionMenus,true);
+document.addEventListener('submit',e=>{const form=e.target.closest('form[data-form]');if(!form)return;e.preventDefault();switch(form.dataset.form){case'arrival':saveFormArrival(form);break;case'identification':saveFormIdentification(form);break;case'weight':saveWeight(form);break;case'finish':finishTrip(form);break;case'catalog':saveCatalog(form);break;case'discard':saveDiscard(form);break;}});
+document.addEventListener('input',e=>{
+ if(e.target.id==='tripSearch'){const q=e.target.value.toLocaleLowerCase('pt-BR');document.querySelectorAll('#tripRows tr[data-search]').forEach(row=>row.classList.toggle('hide',!row.dataset.search.includes(q)));}
+ if(e.target.matches('form[data-form="weight"] input[name="gross"], form[data-form="weight"] input[name="tare"]')){const form=e.target.closest('form');const g=Number(form.elements.gross.value),t=Number(form.elements.tare.value);const out=form.closest('.bin-card').querySelector('.net-preview');out.textContent=form.elements.gross.value!==''&&form.elements.tare.value!==''&&g>=t?money(g-t,2)+' kg':'—';}
+});
+document.addEventListener('change',e=>{if(e.target.id==='importFile'&&e.target.files?.[0])importBackup(e.target.files[0]);
+ if(e.target.matches('form[data-form="discard"] select[name="farmId"]')){discardFarmId=e.target.value;e.target.form.elements.plotId.innerHTML=discardPlotOpts(discardFarmId);}});
+// Inicializa o sistema carregando os dados diretamente do Neon.
+initializeFromServer();
+</script>
+</body>
+</html>
+
+
